@@ -134,6 +134,7 @@
 
 /* Paso final y celebración */
 .hf-listo { display: grid; gap: 6px; }
+.hf-listo .hf-sub { margin: 0; }
 .hf-fin { margin: auto 0; display: grid; gap: 12px; text-align: center; justify-items: center; }
 .hf-fin .hf-sub { margin: 0; max-width: 30ch; }
 .hf-year-big { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 40px/1 var(--font-text); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--hype-gray); }
