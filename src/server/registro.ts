@@ -24,6 +24,8 @@ const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USER = /^[a-z0-9._]{3,20}$/;
 const INTERESES = new Set(['conciertos', 'activismo', 'aire-libre', 'torneos', 'lanzamientos']);
+const ROLES = new Set(['dueno', 'empleado', 'productor', 'ticketera']);
+const RIF = /^[JGVEPC]-?\d{8}-?\d$/;
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   let body: Record<string, unknown>;
@@ -32,35 +34,47 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   // Honeypot: si un bot lo llena, respondemos OK sin guardar.
   if (txt(body.website, 200)) return json({ ok: true });
 
-  const tipo = body.tipo === 'host' ? 'host' : 'natural';
+  const perfil = body.perfil === 'organizador' ? 'organizador' : 'explorador';
   const nombre = txt(body.nombre, 80);
   const apellido = txt(body.apellido, 80);
   const email = txt(body.email, 190).toLowerCase();
   const whatsapp = txt(body.whatsapp, 40);
+  const intereses = txt(body.intereses, 200).split(',').filter((i) => INTERESES.has(i)).join(',');
+  const impulso = INTERESES.has(txt(body.impulso, 40)) ? txt(body.impulso, 40) : null;
   const username = txt(body.username, 20).toLowerCase();
-  const intereses = txt(body.intereses, 200)
-    .split(',').filter((i) => INTERESES.has(i)).join(',');
-  const impulso = INTERESES.has(txt(body.impulso, 40)) ? txt(body.impulso, 40) : '';
+  const rif = txt(body.rif, 14).toUpperCase();
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const lat = num(body.lat), lng = num(body.lng);
+
   if (!nombre || !apellido) return json({ error: 'Escribe tu nombre y apellido' }, 422);
   if (!EMAIL.test(email)) return json({ error: 'Revisa tu correo' }, 422);
   if (whatsapp.replace(/\D/g, '').length < 10) return json({ error: 'Revisa tu WhatsApp' }, 422);
-  if (!USER.test(username)) return json({ error: 'Tu @ necesita entre 3 y 20 letras, números, punto o guion bajo' }, 422);
-  if (!intereses || !impulso) return json({ error: 'Elige al menos un interés y uno para impulsar' }, 422);
   if (!body.consentimiento) return json({ error: 'Necesitamos tu permiso para escribirte' }, 422);
+  if (perfil === 'explorador') {
+    if (!USER.test(username)) return json({ error: 'Tu @ necesita entre 3 y 20 letras, números, punto o guion bajo' }, 422);
+    if (!intereses || !impulso) return json({ error: 'Elige al menos un interés y uno para impulsar' }, 422);
+  } else {
+    if (!ROLES.has(txt(body.rol, 20))) return json({ error: 'Cuéntanos tu relación con el local o los eventos' }, 422);
+    if (!txt(body.nombre_comercial, 160) || !txt(body.razon_social, 160)) return json({ error: 'Faltan el nombre del local y la razón social' }, 422);
+    if (!RIF.test(rif)) return json({ error: 'Revisa el RIF' }, 422);
+    if (!txt(body.municipio, 80) || !txt(body.direccion, 200)) return json({ error: 'Completa la dirección' }, 422);
+    if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: 'Marca el punto en el mapa' }, 422);
+  }
 
   try {
-    const db = getPool();
-    // El @ es único: si ya lo apartó otra persona, avisamos
-    const [rows] = await db.execute('SELECT email FROM registros WHERE username = ? LIMIT 1', [username]);
-    const dueño = (rows as { email: string }[])[0];
-    if (dueño && dueño.email !== email) return json({ error: `@${username} ya está apartado, prueba otro` }, 409);
-
-    await db.execute(
-      `INSERT INTO registros (tipo, nombre, apellido, email, whatsapp, username, intereses, impulso, fuente, ip)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), apellido = VALUES(apellido), whatsapp = VALUES(whatsapp),
-         username = VALUES(username), intereses = VALUES(intereses), impulso = VALUES(impulso), tipo = VALUES(tipo)`,
-      [tipo, nombre, apellido, email, whatsapp, username, intereses, impulso, txt(body.fuente, 60) || 'landing', clientAddress ?? null],
+    // El @ es solo un deseo: no se reserva ni se garantiza. Duplicados se revisan a mano.
+    await getPool().execute(
+      `INSERT INTO registros (perfil, nombre, apellido, email, whatsapp, username_deseado, intereses, impulso,
+         rol, cargo, nombre_comercial, razon_social, rif, tipo_local, aforo, instagram,
+         estado, municipio, sector, direccion, edificio, referencia, lat, lng, fuente, ip)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [perfil, nombre, apellido, email, whatsapp, username || null, intereses || null, impulso,
+       perfil === 'organizador' ? txt(body.rol, 20) : null, txt(body.cargo, 80) || null,
+       txt(body.nombre_comercial, 160) || null, txt(body.razon_social, 160) || null, perfil === 'organizador' ? rif : null,
+       txt(body.tipo_local, 60) || null, Number.parseInt(txt(body.aforo, 7), 10) || null, txt(body.instagram, 60) || null,
+       txt(body.estado, 60) || null, txt(body.municipio, 80) || null, txt(body.sector, 120) || null,
+       txt(body.direccion, 200) || null, txt(body.edificio, 120) || null, txt(body.referencia, 200) || null,
+       lat, lng, txt(body.fuente, 60) || 'landing', clientAddress ?? null],
     );
     return json({ ok: true });
   } catch (e) {

@@ -18,11 +18,13 @@
     "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^5.0.7",
     "astro": "^7.4.13",
+    "leaflet": "^1.9.4",
     "mysql2": "^3.26.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }

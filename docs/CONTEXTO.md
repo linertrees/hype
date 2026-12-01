@@ -5,9 +5,18 @@
 (React Native + API NestJS + Backoffice) existe y lo lidera Ezio (CTO). Esta landing es independiente de la app.
 
 ## Objetivo de la landing
-Pre-registro para el lanzamiento en 2027 y medir el pulso de la gente. Dos tipos de registro:
-- **Persona natural**: quien va a los planes.
-- **Host**: dueño o representante de un local o empresa (persona jurídica, RIF).
+Pre-registro para el lanzamiento en 2027 y medir el pulso de la gente. La primera pantalla pregunta
+**¿Qué quieres hacer en Hype?** y abre dos caminos:
+- **Encontrar planes**: jaipea intereses, impulsa uno y deja nombre, apellido, correo, WhatsApp y el @ que le gustaría.
+- **Organizar eventos**: dueño o socio, empleado de un local o empresa, productor o ticketera. Deja contacto,
+  nombre comercial, razón social, **RIF**, tipo, aforo, Instagram y **dirección detallada con punto en el mapa**.
+
+Nunca se garantiza el @ ni la aprobación: el mensaje final es "¡Felicidades! Recibimos tu información" y que la estaremos revisando.
+
+## Posicionamiento: aliados, no competencia
+Hype **no compite con las ticketeras tradicionales**. Como en Instagram, una ticketera o productora puede lanzar
+sus eventos dentro de Hype y usar nuestro sistema (mapa, Pulso, reservas). Por eso "Tengo una ticketera" es una
+opción del camino Organizar eventos. Otras alianzas posibles: Ridery (movilidad a eventos), Yummy y Cashea.
 
 ## Decisiones (2026-12-01)
 - Stack: Astro + islas React + MySQL en Hostinger (plan Unlimited, dominio aquihype.com).
@@ -33,5 +42,6 @@ Fuente de marca: Neue Haas Grotesk Display Pro. En web se usa Inter Tight hasta 
 ## Pendientes antes del diseño final
 - Confirmar rosa oficial (`#FF8DCB` paleta vs `#FF78FF` en los SVG del logo).
 - Licencia web de Neue Haas Display.
-- Campos definitivos del formulario y tono del copy.
+- Tono del copy (jerga caraqueña o neutro).
+- Mapa: hoy usa OpenStreetMap gratis; con una API key de Google Maps (la que usa la app) se puede agregar búsqueda de direcciones.
 - Analítica (sin cookies) y enlaces a redes.

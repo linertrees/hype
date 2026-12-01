@@ -73,3 +73,29 @@
 .hf button:focus-visible { outline: 3px solid var(--hype-pink); outline-offset: 2px; }
 @media (max-width: 520px) { .hf-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .hf * { transition: none !important; animation: none !important; } }
+
+/* Inicio: dos caminos */
+.hf-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hf-path {
+  text-align: left; display: grid; gap: 8px; align-content: start; min-height: 150px; cursor: pointer;
+  padding: 20px; border-radius: 20px; border: 0; background: var(--hype-pink); color: var(--hype-ink);
+  font: 400 15px/1.4 var(--font-text); transition: transform .15s;
+}
+.hf-path.alt { background: var(--hype-gray); color: #fff; }
+.hf-path b { font: 800 22px/1.1 var(--font-display); letter-spacing: -.02em; }
+.hf-path:hover { transform: translateY(-2px); }
+.hf-path:active { transform: scale(.98); }
+
+.hf-radios { display: grid; gap: 8px; }
+.hf-radios .hf-chip { text-align: left; border-radius: 14px; min-height: 48px; }
+.hf-fs { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.hf-fs legend { font-size: 14px; font-weight: 600; margin-bottom: 8px; padding: 0; }
+.hf select { font: 16px var(--font-text); color: var(--hype-ink); width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #c9cdcf; background: #fff; }
+
+/* Mapa */
+.hf-map { display: grid; gap: 8px; }
+.hf-map-box { height: 260px; border-radius: 16px; overflow: hidden; border: 1.5px solid #c9cdcf; z-index: 0; }
+.hf-map-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: #5a6469; }
+.hf-ghost.sm { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.hf-pin span { display: block; width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--hype-pink); border: 3px solid var(--hype-gray); box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+@media (max-width: 520px) { .hf-paths { grid-template-columns: 1fr; } .hf-path { min-height: 0; } }
