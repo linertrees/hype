@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import MapaPin from './MapaPin';
+import Icono from './Icono';
 import Contacto, { contactoValido, mensajeContacto, type ValorContacto } from './Contacto';
 import './HypeForm.css';
 
@@ -137,12 +138,14 @@ export default function HypeForm() {
           <p className="hf-sub">Descubre planes en tu ciudad, presentes o futuros, cerca de ti. Decide qué hacer y con quién compartirlo</p>
           <div className="hf-paths">
             <button type="button" className="hf-path" onClick={() => { setPerfil('explorador'); ir('intereses'); }}>
-              <b>Encontrar planes</b>
-              <span>Jaipea lo que te mueve y entérate primero</span>
+              <span className="hf-path-ico"><Icono n="explorar" size={26} /></span>
+              <span className="hf-path-txt"><b>Encontrar planes</b><span>Jaipea lo que te mueve y entérate primero</span></span>
+              <Icono n="flecha" size={20} />
             </button>
             <button type="button" className="hf-path alt" onClick={() => { setPerfil('organizador'); ir('org-datos'); }}>
-              <b>Organizar eventos</b>
-              <span>Tienes un local, produces eventos o vendes entradas</span>
+              <span className="hf-path-ico"><Icono n="organizar" size={26} /></span>
+              <span className="hf-path-txt"><b>Organizar eventos</b><span>Tienes un local, produces eventos o vendes entradas</span></span>
+              <Icono n="flecha" size={20} />
             </button>
           </div>
         </div>
@@ -159,7 +162,7 @@ export default function HypeForm() {
               return (
                 <li key={i.id}>
                   <button type="button" className={`hf-item${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(i.id)}>
-                    <span className="hf-item-top"><span>{i.label}</span><span className="hf-pct">{on ? 'Jaipeado' : ''}</span></span>
+                    <span className="hf-item-top"><Icono n={i.id} /><span className="hf-item-label">{i.label}</span><span className="hf-pct">{on ? <Icono n="check" size={18} /> : ''}</span></span>
                     <span className="hf-bar"><i style={{ width: `${barra(i.id)}%` }} /></span>
                   </button>
                 </li>
@@ -167,7 +170,7 @@ export default function HypeForm() {
             })}
           </ul>
           <div className="hf-row">
-            <button type="button" className="hf-ghost" onClick={atras}>Volver</button>
+            <button type="button" className="hf-ghost" onClick={atras} aria-label="Volver"><Icono n="atras" size={20} /></button>
             <button type="button" className="hf-cta" disabled={!elegidos.length}
               onClick={() => { if (elegidos.length === 1) setImpulso(elegidos[0]); siguiente(); }}>
               {elegidos.length ? 'Seguir' : 'Elige al menos uno'}
@@ -185,7 +188,7 @@ export default function HypeForm() {
             {elegidos.map((id) => (
               <button key={id} type="button" role="radio" aria-checked={impulso === id}
                 className={`hf-chip${impulso === id ? ' on' : ''}`} onClick={() => { setImpulso(id); setImpulsado(false); }}>
-                {nombreDe(id)}
+                <Icono n={id} size={18} />{nombreDe(id)}
               </button>
             ))}
           </div>
@@ -196,7 +199,7 @@ export default function HypeForm() {
             </div>
           )}
           <div className="hf-row">
-            <button type="button" className="hf-ghost" onClick={atras}>Volver</button>
+            <button type="button" className="hf-ghost" onClick={atras} aria-label="Volver"><Icono n="atras" size={20} /></button>
             <button type="button" className="hf-cta" disabled={!impulso || impulsado}
               onClick={() => { setImpulsado(true); window.setTimeout(siguiente, 900); }}>
               {impulsado ? '¡Impulsado!' : 'Hype it'}
@@ -208,7 +211,7 @@ export default function HypeForm() {
       {paso === 'crew' && (
         <div className="hf-step">
           {Kicker}
-          <h2>¿Con quién irías?</h2>
+          <h2 className="hf-h-ico"><Icono n="crew" size={28} />¿Con quién irías?</h2>
           <p className="hf-sub">Le avisamos de tu parte para que no se pierda nada</p>
           <label>Su nombre<input value={amigo} onChange={(e) => setAmigo(e.target.value)} autoComplete="off" placeholder="Luis" /></label>
           {amigo.trim() && <Contacto id="amigo" label="¿Cómo le escribimos?" value={amigoContacto} onChange={setAmigoContacto} />}
@@ -236,8 +239,8 @@ export default function HypeForm() {
           {Permiso}
           {Aviso}
           <div className="hf-row">
-            <button type="button" className="hf-ghost" onClick={atras}>Volver</button>
-            <button type="button" className="hf-cta" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando…' : 'Enviar'}</button>
+            <button type="button" className="hf-ghost" onClick={atras} aria-label="Volver"><Icono n="atras" size={20} /></button>
+            <button type="button" className="hf-cta" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando…' : <><span className="hf-year">2027</span>Avísenme</>}</button>
           </div>
         </div>
       )}
@@ -251,7 +254,7 @@ export default function HypeForm() {
           <label>Nombre del local o marca<input value={local} onChange={(e) => setLocal(e.target.value)} placeholder="La Terraza" /></label>
           {Aviso}
           <div className="hf-row">
-            <button type="button" className="hf-ghost" onClick={atras}>Volver</button>
+            <button type="button" className="hf-ghost" onClick={atras} aria-label="Volver"><Icono n="atras" size={20} /></button>
             <button type="button" className="hf-cta" onClick={seguirOrg}>Seguir</button>
           </div>
         </div>
@@ -260,14 +263,14 @@ export default function HypeForm() {
       {paso === 'org-mapa' && (
         <div className="hf-step">
           {Kicker}
-          <h2>¿Dónde queda {local.trim() || 'tu local'}?</h2>
+          <h2 className="hf-h-ico"><Icono n="pin" size={28} />¿Dónde queda {local.trim() || 'tu local'}?</h2>
           <MapaPin onChange={setPunto} />
           <label><span>Punto de referencia <em>Opcional</em></span><input value={referencia} onChange={(e) => setReferencia(e.target.value)} placeholder="Frente a la plaza, piso 2" /></label>
           {Permiso}
           {Aviso}
           <div className="hf-row">
-            <button type="button" className="hf-ghost" onClick={atras}>Volver</button>
-            <button type="button" className="hf-cta" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando…' : 'Enviar'}</button>
+            <button type="button" className="hf-ghost" onClick={atras} aria-label="Volver"><Icono n="atras" size={20} /></button>
+            <button type="button" className="hf-cta" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando…' : <><span className="hf-year">2027</span>Avísenme</>}</button>
           </div>
         </div>
       )}

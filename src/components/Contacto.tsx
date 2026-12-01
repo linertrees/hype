@@ -1,3 +1,5 @@
+import Icono from './Icono';
+
 /**
  * Selector de canal de contacto: la persona elige uno y lo escribe.
  * Validación en vivo según el canal.
@@ -41,7 +43,7 @@ export default function Contacto({ value, onChange, label = '¿Cómo te contacta
         {CANALES.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={value.canal === c.id}
             className={value.canal === c.id ? 'on' : ''} onClick={() => onChange({ canal: c.id, valor: '' })}>
-            {c.label}
+            <Icono n={c.id} size={20} /><span>{c.label}</span>
           </button>
         ))}
       </div>
