@@ -128,14 +128,12 @@ export default function HypeForm() {
   );
 
   return (
-    <section className="hf" aria-live="polite">
+    <section className={`hf${paso === 'inicio' ? ' hf-auto' : ''}`} aria-live="polite">
       <div className="hf-progress" aria-hidden="true"><i style={{ width: `${progreso}%` }} /></div>
       <input tabIndex={-1} autoComplete="off" className="hf-hp" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
 
       {paso === 'inicio' && (
         <div className="hf-step">
-          <h2>¿Qué vas a hacer hoy?</h2>
-          <p className="hf-sub">Descubre planes en tu ciudad, presentes o futuros, cerca de ti. Decide qué hacer y con quién compartirlo</p>
           <div className="hf-paths">
             <button type="button" className="hf-path" onClick={() => { setPerfil('explorador'); ir('intereses'); }}>
               <span className="hf-path-ico"><Icono n="explorar" size={26} /></span>

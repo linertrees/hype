@@ -8,7 +8,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <main>
     <img class="logo" src={`${base}/brand/hype-logo.svg`} alt="Hype" width="150" height="84" />
     <header>
-      <h1>¿Qué planes hacer en tu ciudad en tiempo real?</h1>
+      <h1>¿Qué vas a hacer hoy?</h1>
+      <p>Descubre planes en tu ciudad, presentes o futuros, cerca de ti. Decide qué hacer y con quién compartirlo</p>
     </header>
     <HypeForm client:load />
   </main>
@@ -17,5 +18,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   main { max-width: 600px; margin: 0 auto; padding: 40px max(5vw, 16px) 64px; display: grid; gap: 28px; }
   .logo { width: 120px; height: auto; }
   header { display: grid; gap: 10px; }
-  h1 { font-size: clamp(38px, 8vw, 60px); margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(40px, 9vw, 64px); line-height: 1.02; margin: 0; text-wrap: balance; }
+  header p { margin: 0; max-width: 34ch; font-size: 18px; line-height: 1.45; color: rgba(233, 233, 233, .78); text-wrap: pretty; }
 </style>

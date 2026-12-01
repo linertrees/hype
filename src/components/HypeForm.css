@@ -45,6 +45,12 @@
 .hf-ghost:hover { background: rgba(63, 72, 77, .07); }
 .hf-ghost.sm { min-height: 40px; padding: 0 12px; font-size: 14px; }
 
+/* Inicio: la tarjeta solo mide lo que ocupan los dos caminos */
+.hf.hf-auto { height: auto; padding-block: 6px; }
+.hf.hf-auto .hf-progress { display: none; }
+.hf-auto .hf-paths { margin: 0; border-top: 0; }
+.hf-auto .hf-path:last-child { border-bottom: 0; }
+
 /* Inicio: dos caminos como lista */
 .hf-paths { display: grid; margin-top: 4px; border-top: 1px solid var(--line); }
 .hf-path {
