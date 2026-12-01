@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
+import Icono from './Icono';
 
 /**
  * Selector de punto en el mapa (OpenStreetMap + Leaflet, sin API key ni costo).
@@ -14,6 +15,8 @@ export default function MapaPin({ onChange }: { onChange: (p: Punto | null) => v
   const pin = useRef<import('leaflet').Marker | null>(null);
   const [marcado, setMarcado] = useState(false);
   const [aviso, setAviso] = useState('');
+  const avisar = useRef(onChange);
+  avisar.current = onChange; // el mapa se crea una sola vez: siempre llamar al onChange más reciente
 
   useEffect(() => {
     let vivo = true;
@@ -30,11 +33,11 @@ export default function MapaPin({ onChange }: { onChange: (p: Punto | null) => v
           pin.current = L.marker([p.lat, p.lng], { icon: icono, draggable: true }).addTo(m);
           pin.current.on('dragend', () => {
             const ll = pin.current!.getLatLng();
-            onChange({ lat: ll.lat, lng: ll.lng });
+            avisar.current({ lat: ll.lat, lng: ll.lng });
           });
         } else pin.current.setLatLng([p.lat, p.lng]);
         setMarcado(true);
-        onChange(p);
+        avisar.current(p);
       };
       m.on('click', (e) => colocar({ lat: e.latlng.lat, lng: e.latlng.lng }));
       (m as unknown as { _colocar: typeof colocar })._colocar = colocar;
@@ -67,8 +70,8 @@ export default function MapaPin({ onChange }: { onChange: (p: Punto | null) => v
     <div className="hf-map">
       <div ref={caja} className="hf-map-box" role="application" aria-label="Mapa para marcar la ubicación del local" />
       <div className="hf-map-bar">
-        <span>{marcado ? 'Punto marcado, puedes arrastrarlo' : 'Toca el mapa donde está tu local'}</span>
-        <button type="button" className="hf-ghost sm" onClick={miUbicacion}>Usar mi ubicación</button>
+        <span>{marcado ? 'Arrastra el pin para ajustar' : 'Toca el mapa para marcarlo'}</span>
+        <button type="button" className="hf-ghost sm" onClick={miUbicacion}><Icono n="ubicar" size={18} />Usar mi ubicación</button>
       </div>
       {aviso && <p className="hf-error">{aviso}</p>}
     </div>

@@ -30,12 +30,12 @@ export function mensajeContacto(canal: Canal) {
   }[canal];
 }
 
-export default function Contacto({ value, onChange, label = '¿Cómo te contactamos?', id = 'c' }: {
-  value: ValorContacto; onChange: (v: ValorContacto) => void; label?: string; id?: string;
+export default function Contacto({ value, onChange, label = '¿Cómo te contactamos?', id = 'c', error = '' }: {
+  value: ValorContacto; onChange: (v: ValorContacto) => void; label?: string; id?: string; error?: string;
 }) {
   const actual = CANALES.find((c) => c.id === value.canal)!;
   const ok = value.valor.trim() !== '' && contactoValido(value);
-  const mal = value.valor.trim().length > 3 && !ok;
+  const mal = !ok && (value.valor.trim().length > 3 || !!error);
   return (
     <fieldset className="hf-fs">
       <legend>{label}</legend>
@@ -48,12 +48,13 @@ export default function Contacto({ value, onChange, label = '¿Cómo te contacta
         ))}
       </div>
       <span className={`hf-field${ok ? ' ok' : ''}${mal ? ' bad' : ''}`}>
-        <input id={`${id}-valor`} aria-label={actual.label} type={actual.type} inputMode={actual.inputMode}
+        <input id={`${id}-valor`} aria-invalid={mal} aria-label={actual.label} type={actual.type} inputMode={actual.inputMode}
+          autoComplete={value.canal === 'correo' ? 'email' : value.canal === 'whatsapp' ? 'tel' : 'off'}
           autoCapitalize="none" autoCorrect="off" spellCheck={false}
           placeholder={actual.placeholder} value={value.valor} onChange={(e) => onChange({ ...value, valor: e.target.value })} />
         <i aria-hidden="true">{ok ? '✓' : ''}</i>
       </span>
-      {mal && <small className="hf-hint-bad">{mensajeContacto(value.canal)}</small>}
+      {mal && <small className="hf-hint-bad" role={error ? 'alert' : undefined}>{error || mensajeContacto(value.canal)}</small>}
     </fieldset>
   );
 }
