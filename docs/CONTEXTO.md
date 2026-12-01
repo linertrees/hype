@@ -7,10 +7,10 @@
 ## Objetivo de la landing
 Pre-registro para el lanzamiento en 2027 y medir el pulso de la gente. La primera pantalla pregunta
 **¿Qué vas a hacer hoy?** y abre dos caminos:
-- **Encontrar planes**: jaipea intereses, impulsa uno, dice con quién iría (opcional, para invitar a esa persona)
+- **Encontrar planes** (perfil **Explorador**): jaipea intereses, impulsa uno, dice con quién iría (opcional, para invitar a esa persona)
   y deja nombre y apellido en un solo campo, un canal de contacto a elegir (WhatsApp, correo, Instagram o TikTok)
   y, si quiere, el @ que le gustaría.
-- **Organizar eventos**: nombre y apellido, canal de contacto, nombre del local y punto en el mapa.
+- **Organizar eventos** (perfil **Host**): nombre y apellido, canal de contacto, nombre del local y punto en el mapa.
   El RIF y los datos fiscales se piden después, en la revisión, no en la landing.
 
 Reglas de copy del form: validación en vivo por canal, sin palabras huérfanas (`text-wrap: balance/pretty`).

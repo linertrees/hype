@@ -139,12 +139,12 @@ export default function HypeForm() {
           <div className="hf-paths">
             <button type="button" className="hf-path" onClick={() => { setPerfil('explorador'); ir('intereses'); }}>
               <span className="hf-path-ico"><Icono n="explorar" size={26} /></span>
-              <span className="hf-path-txt"><b>Encontrar planes</b><span>Jaipea lo que te mueve y entérate primero</span></span>
+              <span className="hf-path-txt"><small>Explorador</small><b>Encontrar planes</b><span>Jaipea lo que te mueve y entérate primero</span></span>
               <Icono n="flecha" size={20} />
             </button>
             <button type="button" className="hf-path alt" onClick={() => { setPerfil('organizador'); ir('org-datos'); }}>
               <span className="hf-path-ico"><Icono n="organizar" size={26} /></span>
-              <span className="hf-path-txt"><b>Organizar eventos</b><span>Tienes un local, produces eventos o vendes entradas</span></span>
+              <span className="hf-path-txt"><small>Host</small><b>Organizar eventos</b><span>Tienes un local, produces eventos o vendes entradas</span></span>
               <Icono n="flecha" size={20} />
             </button>
           </div>
