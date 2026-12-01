@@ -1,0 +1,39 @@
+---
+import '../styles/tokens.css';
+interface Props { title?: string; description?: string }
+const {
+  title = 'Hype · Lo que está pasando en Caracas, ahora mismo',
+  description = 'Hype es el mapa de planes de tu ciudad. Únete a la lista de espera en Caracas.',
+} = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="es-VE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#3F484D" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--hype-gray);
+    color: #fff;
+    font: 17px/1.55 var(--font-text);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; line-height: 1.04; }
+</style>

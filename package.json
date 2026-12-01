@@ -1,0 +1,29 @@
+{
+  "name": "hype-landing",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Landing de pre-registro de Hype (aquihype.com)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:pages": "DEPLOY_TARGET=pages astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.14",
+    "@astrojs/react": "^5.0.7",
+    "astro": "^7.4.13",
+    "mysql2": "^3.26.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0"
+  }
+}

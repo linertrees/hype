@@ -1,0 +1,15 @@
+/* Tokens de marca Hype (design system de Suhhel). Fuente única de verdad para colores. */
+:root {
+  --hype-pink: #FF8DCB;      /* baby pink: color de marca y de éxito */
+  --hype-gray: #3F484D;      /* sweet gray: fondo principal */
+  --hype-white: #E9E9E9;     /* ocean white */
+  --hype-green: #90FF8C;     /* baby green: pulso medio */
+  --hype-yellow: #FFF18C;    /* baby yellow: pulso alto */
+  --hype-red: #FF8C8C;       /* pale red */
+  --hype-ink: #1F2629;
+  --hype-night: #272E32;
+
+  /* Neue Haas Display solo si hay licencia web; mientras tanto, Inter Tight. */
+  --font-display: "Neue Haas Grotesk Display Pro", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+}
