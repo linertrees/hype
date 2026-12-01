@@ -22,36 +22,49 @@ const json = (body: unknown, status = 200) =>
 
 const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const USER = /^[a-z0-9._]{3,20}$/;
+const INTERESES = new Set(['conciertos', 'activismo', 'aire-libre', 'torneos', 'lanzamientos']);
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   let body: Record<string, unknown>;
-  try { body = await request.json(); } catch { return json({ error: 'Solicitud inválida.' }, 400); }
+  try { body = await request.json(); } catch { return json({ error: 'Solicitud inválida' }, 400); }
 
   // Honeypot: si un bot lo llena, respondemos OK sin guardar.
   if (txt(body.website, 200)) return json({ ok: true });
 
   const tipo = body.tipo === 'host' ? 'host' : 'natural';
-  const nombre = txt(body.nombre, 120);
+  const nombre = txt(body.nombre, 80);
+  const apellido = txt(body.apellido, 80);
   const email = txt(body.email, 190).toLowerCase();
-  const zona = txt(body.zona, 80);
-  const empresa = txt(body.empresa, 160);
-  if (!nombre) return json({ error: 'Escribe tu nombre.' }, 422);
-  if (!EMAIL.test(email)) return json({ error: 'Revisa tu correo.' }, 422);
-  if (!zona) return json({ error: 'Elige una zona.' }, 422);
-  if (tipo === 'host' && !empresa) return json({ error: 'Escribe la razón social o el nombre del local.' }, 422);
-  if (!body.consentimiento) return json({ error: 'Necesitamos tu permiso para contactarte.' }, 422);
+  const whatsapp = txt(body.whatsapp, 40);
+  const username = txt(body.username, 20).toLowerCase();
+  const intereses = txt(body.intereses, 200)
+    .split(',').filter((i) => INTERESES.has(i)).join(',');
+  const impulso = INTERESES.has(txt(body.impulso, 40)) ? txt(body.impulso, 40) : '';
+  if (!nombre || !apellido) return json({ error: 'Escribe tu nombre y apellido' }, 422);
+  if (!EMAIL.test(email)) return json({ error: 'Revisa tu correo' }, 422);
+  if (whatsapp.replace(/\D/g, '').length < 10) return json({ error: 'Revisa tu WhatsApp' }, 422);
+  if (!USER.test(username)) return json({ error: 'Tu @ necesita entre 3 y 20 letras, números, punto o guion bajo' }, 422);
+  if (!intereses || !impulso) return json({ error: 'Elige al menos un interés y uno para impulsar' }, 422);
+  if (!body.consentimiento) return json({ error: 'Necesitamos tu permiso para escribirte' }, 422);
 
   try {
-    await getPool().execute(
-      `INSERT INTO registros (tipo, nombre, email, whatsapp, zona, empresa, rif, moods, fuente, ip)
+    const db = getPool();
+    // El @ es único: si ya lo apartó otra persona, avisamos
+    const [rows] = await db.execute('SELECT email FROM registros WHERE username = ? LIMIT 1', [username]);
+    const dueño = (rows as { email: string }[])[0];
+    if (dueño && dueño.email !== email) return json({ error: `@${username} ya está apartado, prueba otro` }, 409);
+
+    await db.execute(
+      `INSERT INTO registros (tipo, nombre, apellido, email, whatsapp, username, intereses, impulso, fuente, ip)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE actualizado_en = CURRENT_TIMESTAMP`,
-      [tipo, nombre, email, txt(body.whatsapp, 40) || null, zona, empresa || null, txt(body.rif, 20) || null,
-       txt(body.moods, 200) || null, txt(body.fuente, 60) || 'landing', clientAddress ?? null],
+       ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), apellido = VALUES(apellido), whatsapp = VALUES(whatsapp),
+         username = VALUES(username), intereses = VALUES(intereses), impulso = VALUES(impulso), tipo = VALUES(tipo)`,
+      [tipo, nombre, apellido, email, whatsapp, username, intereses, impulso, txt(body.fuente, 60) || 'landing', clientAddress ?? null],
     );
     return json({ ok: true });
   } catch (e) {
     console.error('registro_error', e instanceof Error ? e.message : e);
-    return json({ error: 'No pudimos guardar tu registro. Intenta de nuevo en un momento.' }, 500);
+    return json({ error: 'No pudimos guardar tu registro, intenta de nuevo en un momento' }, 500);
   }
 };
