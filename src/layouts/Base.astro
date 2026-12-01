@@ -2,8 +2,8 @@
 import '../styles/tokens.css';
 interface Props { title?: string; description?: string }
 const {
-  title = 'Hype · Lo que está pasando en Caracas, ahora mismo',
-  description = 'Hype es el mapa de planes de tu ciudad. Únete a la lista de espera en Caracas.',
+  title = 'Hype · ¿Qué planes hacer en tu ciudad en tiempo real?',
+  description = 'Hype: los planes de tu ciudad en tiempo real. Muy pronto, 2027.',
 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -29,6 +29,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <style is:global>
   * { box-sizing: border-box; }
   html, body { margin: 0; }
+  html { background: var(--hype-gray); }
+  body { min-height: 100svh; }
   body {
     background: var(--hype-gray);
     color: #fff;

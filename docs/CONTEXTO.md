@@ -5,9 +5,22 @@
 (React Native + API NestJS + Backoffice) existe y lo lidera Ezio (CTO). Esta landing es independiente de la app.
 
 ## Objetivo de la landing
-Pre-registro para el lanzamiento en 2027 y medir el pulso de la gente. Dos tipos de registro:
-- **Persona natural**: quien va a los planes.
-- **Host**: dueño o representante de un local o empresa (persona jurídica, RIF).
+Pre-registro para el lanzamiento en 2027 y medir el pulso de la gente. La primera pantalla pregunta
+**¿Qué vas a hacer hoy?** y abre dos caminos:
+- **Encontrar planes** (perfil **Explorador**): jaipea intereses, impulsa uno, dice con quién iría (opcional, para invitar a esa persona)
+  y deja nombre y apellido en un solo campo, un canal de contacto a elegir (WhatsApp, correo, Instagram o TikTok)
+  y, si quiere, el @ que le gustaría.
+- **Organizar eventos** (perfil **Host**): nombre y apellido, canal de contacto, nombre del local y punto en el mapa.
+  El RIF y los datos fiscales se piden después, en la revisión, no en la landing.
+
+Reglas de copy del form: validación en vivo por canal, sin palabras huérfanas (`text-wrap: balance/pretty`).
+
+Nunca se garantiza el @ ni la aprobación: el mensaje final es "¡Felicidades! Recibimos tu información" y que la estaremos revisando.
+
+## Posicionamiento: aliados, no competencia
+Hype **no compite con las ticketeras tradicionales**. Como en Instagram, una ticketera o productora puede lanzar
+sus eventos dentro de Hype y usar nuestro sistema (mapa, Pulso, reservas). Por eso "Tengo una ticketera" es una
+opción del camino Organizar eventos. Otras alianzas posibles: Ridery (movilidad a eventos), Yummy y Cashea.
 
 ## Decisiones (2026-12-01)
 - Stack: Astro + islas React + MySQL en Hostinger (plan Unlimited, dominio aquihype.com).
@@ -33,5 +46,6 @@ Fuente de marca: Neue Haas Grotesk Display Pro. En web se usa Inter Tight hasta 
 ## Pendientes antes del diseño final
 - Confirmar rosa oficial (`#FF8DCB` paleta vs `#FF78FF` en los SVG del logo).
 - Licencia web de Neue Haas Display.
-- Campos definitivos del formulario y tono del copy.
+- Tono del copy (jerga caraqueña o neutro).
+- Mapa: hoy usa OpenStreetMap gratis; con una API key de Google Maps (la que usa la app) se puede agregar búsqueda de direcciones.
 - Analítica (sin cookies) y enlaces a redes.
