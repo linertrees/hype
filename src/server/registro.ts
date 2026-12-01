@@ -19,7 +19,7 @@ function getPool() {
 }
 
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 
 const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const USER = /^[a-z0-9._]{3,20}$/;
@@ -28,9 +28,25 @@ const CANALES = new Set<Canal>(['whatsapp', 'correo', 'instagram', 'tiktok']);
 const canal = (v: unknown) => (CANALES.has(v as Canal) ? (v as Canal) : null);
 const nombreOk = (n: string) => n.split(/\s+/).filter((p) => p.length >= 2).length >= 2;
 
+// Límite simple por IP en memoria: 5 envíos cada 10 minutos (suficiente para una landing, sin dependencias)
+const VENTANA = 10 * 60 * 1000, MAX = 5;
+const intentos = new Map<string, number[]>();
+function demasiados(ip: string) {
+  const ahora = Date.now();
+  const lista = (intentos.get(ip) ?? []).filter((t) => ahora - t < VENTANA);
+  lista.push(ahora);
+  intentos.set(ip, lista);
+  if (intentos.size > 5000) intentos.clear();
+  return lista.length > MAX;
+}
+
 export const POST: APIRoute = async ({ request, clientAddress }) => {
+  if (!request.headers.get('content-type')?.includes('application/json')) return json({ error: 'Solicitud inválida' }, 415);
+  if (Number(request.headers.get('content-length') ?? 0) > 8_000) return json({ error: 'Solicitud demasiado grande' }, 413);
+  if (demasiados(clientAddress ?? 'sin-ip')) return json({ error: 'Recibimos varios envíos seguidos, intenta en unos minutos' }, 429);
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return json({ error: 'Solicitud inválida' }, 400); }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Solicitud inválida' }, 400);
 
   // Honeypot: si un bot lo llena, respondemos OK sin guardar.
   if (txt(body.website, 200)) return json({ ok: true });

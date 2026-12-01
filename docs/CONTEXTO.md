@@ -7,11 +7,13 @@
 ## Objetivo de la landing
 Pre-registro para el lanzamiento en 2027 y medir el pulso de la gente. La primera pantalla pregunta
 **¿Qué vas a hacer hoy?** y abre dos caminos:
-- **Encontrar planes** (perfil **Explorador**): jaipea intereses, impulsa uno, dice con quién iría (opcional, para invitar a esa persona)
-  y deja nombre y apellido en un solo campo, un canal de contacto a elegir (WhatsApp, correo, Instagram o TikTok)
-  y, si quiere, el @ que le gustaría.
-- **Organizar eventos** (perfil **Host**): nombre y apellido, canal de contacto, nombre del local y punto en el mapa.
+- **Encontrar planes** (perfil **Explorador**): 1 nombre y apellido, un canal de contacto a elegir y @ opcional;
+  2 jaipea intereses y le da Hype a uno; 3 con quién iría (opcional); 4 "Ya casi estamos listos" y botón **Avísenme**.
+- **Organizar eventos** (perfil **Host**): 1 nombre, contacto y nombre del local; 2 punto en el mapa; 3 **Avísenme**.
   El RIF y los datos fiscales se piden después, en la revisión, no en la landing.
+
+Un solo registro por persona. El consentimiento es el texto sobre el botón Avísenme (sin casilla).
+Al enviar aparece "2027 😉" con una animación corta. Errores junto al campo que falla.
 
 Reglas de copy del form: validación en vivo por canal, sin palabras huérfanas (`text-wrap: balance/pretty`).
 
