@@ -38,6 +38,23 @@ const limpiarUser = (v: string) =>
 const nombreValido = (n: string) => n.trim().split(/\s+/).filter((p) => p.length >= 2).length >= 2;
 const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? '';
 
+/** Scramble: los dígitos giran al azar y se fijan uno a uno. Sin movimiento si la persona lo pidió */
+function Scramble({ texto }: { texto: string }) {
+  const [v, setV] = useState(texto);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let t = 0;
+    const id = window.setInterval(() => {
+      t += 1;
+      const fijos = Math.floor(t / 4);
+      setV(texto.split('').map((c, i) => (i < fijos ? c : String(Math.floor(Math.random() * 10)))).join(''));
+      if (fijos >= texto.length) window.clearInterval(id);
+    }, 55);
+    return () => window.clearInterval(id);
+  }, [texto]);
+  return <span aria-hidden="true">{v}</span>;
+}
+
 export default function HypeForm() {
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [paso, setPaso] = useState<Paso>('inicio');
@@ -59,9 +76,23 @@ export default function HypeForm() {
 
   const ruta = perfil ? RUTA[perfil] : [];
   const idx = ruta.indexOf(paso);
-  const ir = (p: Paso) => { setError(''); setCampo(''); setPaso(p); };
+  const ir = (p: Paso, historial = true) => {
+    setError(''); setCampo(''); setPaso(p);
+    // Cada paso entra al historial: el botón atrás del teléfono vuelve un paso en vez de salir de la página
+    if (historial && typeof window !== 'undefined') window.history.pushState({ hfPaso: p }, '');
+  };
   const siguiente = () => ir(ruta[idx + 1] ?? 'fin');
-  const atras = () => ir(idx > 0 ? ruta[idx - 1] : 'inicio');
+  const atras = () => window.history.back();
+
+  useEffect(() => {
+    const alVolver = (e: PopStateEvent) => {
+      const p = (e.state?.hfPaso as Paso | undefined) ?? 'inicio';
+      setError(''); setCampo('');
+      setPaso((actual) => (actual === 'fin' ? 'fin' : p)); // tras enviar no se vuelve al form
+    };
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, []);
 
   // Al cambiar de paso, la tarjeta queda a la vista y el foco va al título (lectores de pantalla)
   useEffect(() => {
@@ -70,6 +101,9 @@ export default function HypeForm() {
     t?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     t?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }, [paso]);
+
+  // El error se va apenas la persona corrige
+  useEffect(() => { setError(''); setCampo(''); }, [nombre, contacto, user, local, amigo, amigoContacto, elegidos]);
 
   const toggle = (id: InteresId) => {
     const quitar = elegidos.includes(id);
@@ -157,13 +191,13 @@ export default function HypeForm() {
           <div className="hf-paths">
             <button type="button" className="hf-path" onClick={() => { setPerfil('explorador'); ir('datos'); }}>
               <span className="hf-path-ico"><Icono n="explorar" size={26} /></span>
-              <span className="hf-path-txt"><small>Explorador</small><b>Encontrar planes</b><span>Jaipea lo que te mueve y entérate primero</span></span>
-              <Icono n="flecha" size={20} />
+              <span className="hf-path-txt"><b>Explorador</b><span>Encuentra planes, jaipea lo que te mueve y entérate primero</span></span>
+              <Icono n="chevron" size={20} />
             </button>
             <button type="button" className="hf-path alt" onClick={() => { setPerfil('organizador'); ir('org-datos'); }}>
               <span className="hf-path-ico"><Icono n="organizar" size={26} /></span>
-              <span className="hf-path-txt"><small>Host</small><b>Organizar eventos</b><span>Tienes un local, produces eventos o vendes entradas</span></span>
-              <Icono n="flecha" size={20} />
+              <span className="hf-path-txt"><b>Host</b><span>Organiza eventos: tienes un local, produces o vendes entradas</span></span>
+              <Icono n="chevron" size={20} />
             </button>
           </div>
         </div>
@@ -217,7 +251,7 @@ export default function HypeForm() {
                     </button>
                     {on && (
                       <button type="button" className="hf-hype" aria-pressed={top} onClick={() => setImpulso(i.id)}>
-                        {top ? '🔥 Hype' : 'Hype'}
+                        {top && <Icono n="fuego" size={16} />}Hype
                       </button>
                     )}
                   </li>
@@ -267,7 +301,7 @@ export default function HypeForm() {
 
         {paso === 'fin' && (
           <div className="hf-fin" role="status">
-            <p className="hf-year-big" aria-label="2027"><span>2027</span> <span className="hf-wink" aria-hidden="true">😉</span></p>
+            <p className="hf-year-big" aria-label="2027"><Scramble texto="2027" /> <span className="hf-wink" aria-hidden="true">😉</span></p>
             <h2 tabIndex={-1}>¡Felicidades, {primerNombre(nombre)}!</h2>
             <p className="hf-sub">
               {perfil === 'organizador'

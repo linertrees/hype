@@ -19,6 +19,8 @@ const P: Record<string, ReactNode> = {
   pin: <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
   ubicar: <><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></>,
   flecha: <path d="M5 12h14M13 6l6 6-6 6" />,
+  fuego: <path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5.4 3.8-7.8.5 1.7 1.4 2.8 2.6 3.4C12 7.4 13.1 5 15.2 3c.2 3.1 3.3 5.4 3.3 10.2C18.5 17.9 15.9 21 12 21z" fill="currentColor" stroke="none" />,
+  chevron: <path d="M9 5l7 7-7 7" />,
   atras: <path d="M19 12H5M11 6l-6 6 6 6" />,
   campana: <><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>,
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
