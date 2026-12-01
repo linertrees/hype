@@ -6,31 +6,21 @@ CREATE TABLE IF NOT EXISTS registros (
   perfil           ENUM('explorador','organizador') NOT NULL COMMENT 'Encontrar planes u Organizar eventos',
   estado_revision  ENUM('pendiente','aprobado','rechazado') NOT NULL DEFAULT 'pendiente',
 
-  -- Contacto (ambos perfiles)
-  nombre           VARCHAR(80)  NOT NULL,
-  apellido         VARCHAR(80)  NOT NULL,
-  email            VARCHAR(190) NOT NULL,
-  whatsapp         VARCHAR(40)  NOT NULL,
+  -- Ambos perfiles
+  nombre_completo  VARCHAR(160) NOT NULL,
+  contacto_canal   ENUM('whatsapp','correo','instagram','tiktok') NOT NULL,
+  contacto_valor   VARCHAR(190) NOT NULL,
 
   -- Encontrar planes
   username_deseado VARCHAR(20)  NULL COMMENT '@ que le gustaría, sin arroba, no garantizado',
-  intereses        VARCHAR(200) NULL COMMENT 'Jaipeados o tipos de evento, separados por coma',
+  intereses        VARCHAR(200) NULL COMMENT 'Jaipeados, separados por coma',
   impulso          VARCHAR(40)  NULL COMMENT 'Interés que impulsó',
+  invitado_nombre  VARCHAR(120) NULL COMMENT 'Con quién saldría',
+  invitado_canal   ENUM('whatsapp','correo','instagram','tiktok') NULL,
+  invitado_valor   VARCHAR(190) NULL,
 
   -- Organizar eventos
-  rol              VARCHAR(20)  NULL COMMENT 'dueno | empleado | productor | ticketera',
-  cargo            VARCHAR(80)  NULL,
-  nombre_comercial VARCHAR(160) NULL,
-  razon_social     VARCHAR(160) NULL,
-  rif              VARCHAR(14)  NULL,
-  tipo_local       VARCHAR(60)  NULL,
-  aforo            INT UNSIGNED NULL,
-  instagram        VARCHAR(60)  NULL,
-  estado           VARCHAR(60)  NULL,
-  municipio        VARCHAR(80)  NULL,
-  sector           VARCHAR(120) NULL,
-  direccion        VARCHAR(200) NULL,
-  edificio         VARCHAR(120) NULL,
+  nombre_local     VARCHAR(160) NULL,
   referencia       VARCHAR(200) NULL,
   lat              DECIMAL(9,6) NULL,
   lng              DECIMAL(9,6) NULL,
@@ -40,8 +30,7 @@ CREATE TABLE IF NOT EXISTS registros (
   creado_en        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   KEY idx_perfil (perfil),
-  KEY idx_email (email),
+  KEY idx_contacto (contacto_valor),
   KEY idx_username (username_deseado),
-  KEY idx_rif (rif),
   KEY idx_creado (creado_en)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

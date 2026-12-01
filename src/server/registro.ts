@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import mysql from 'mysql2/promise';
+import { contactoValido, type Canal } from '../components/Contacto';
 
 export const prerender = false;
 
@@ -21,11 +22,11 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USER = /^[a-z0-9._]{3,20}$/;
 const INTERESES = new Set(['conciertos', 'activismo', 'aire-libre', 'torneos', 'lanzamientos']);
-const ROLES = new Set(['dueno', 'empleado', 'productor', 'ticketera']);
-const RIF = /^[JGVEPC]-?\d{8}-?\d$/;
+const CANALES = new Set<Canal>(['whatsapp', 'correo', 'instagram', 'tiktok']);
+const canal = (v: unknown) => (CANALES.has(v as Canal) ? (v as Canal) : null);
+const nombreOk = (n: string) => n.split(/\s+/).filter((p) => p.length >= 2).length >= 2;
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   let body: Record<string, unknown>;
@@ -35,46 +36,47 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (txt(body.website, 200)) return json({ ok: true });
 
   const perfil = body.perfil === 'organizador' ? 'organizador' : 'explorador';
-  const nombre = txt(body.nombre, 80);
-  const apellido = txt(body.apellido, 80);
-  const email = txt(body.email, 190).toLowerCase();
-  const whatsapp = txt(body.whatsapp, 40);
-  const intereses = txt(body.intereses, 200).split(',').filter((i) => INTERESES.has(i)).join(',');
-  const impulso = INTERESES.has(txt(body.impulso, 40)) ? txt(body.impulso, 40) : null;
-  const username = txt(body.username, 20).toLowerCase();
-  const rif = txt(body.rif, 14).toUpperCase();
+  const nombre = txt(body.nombre_completo, 160);
+  const cCanal = canal(body.contacto_canal);
+  const cValor = txt(body.contacto_valor, 190);
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const lat = num(body.lat), lng = num(body.lng);
 
-  if (!nombre || !apellido) return json({ error: 'Escribe tu nombre y apellido' }, 422);
-  if (!EMAIL.test(email)) return json({ error: 'Revisa tu correo' }, 422);
-  if (whatsapp.replace(/\D/g, '').length < 10) return json({ error: 'Revisa tu WhatsApp' }, 422);
+  if (!nombreOk(nombre)) return json({ error: 'Escribe tu nombre y apellido' }, 422);
+  if (!cCanal || !contactoValido({ canal: cCanal, valor: cValor })) return json({ error: 'Revisa tu contacto' }, 422);
   if (!body.consentimiento) return json({ error: 'Necesitamos tu permiso para escribirte' }, 422);
+
+  let username: string | null = null, intereses: string | null = null, impulso: string | null = null;
+  let invNombre: string | null = null, invCanal: Canal | null = null, invValor: string | null = null;
+  let local: string | null = null;
   if (perfil === 'explorador') {
-    if (!USER.test(username)) return json({ error: 'Tu @ necesita entre 3 y 20 letras, números, punto o guion bajo' }, 422);
+    username = txt(body.username, 20).toLowerCase() || null;
+    if (username && !USER.test(username)) return json({ error: 'Tu @ necesita entre 3 y 20 letras, números, punto o guion bajo' }, 422);
+    intereses = txt(body.intereses, 200).split(',').filter((i) => INTERESES.has(i)).join(',') || null;
+    impulso = INTERESES.has(txt(body.impulso, 40)) ? txt(body.impulso, 40) : null;
     if (!intereses || !impulso) return json({ error: 'Elige al menos un interés y uno para impulsar' }, 422);
+    invNombre = txt(body.invitado_nombre, 120) || null;
+    const ic = canal(body.invitado_canal), iv = txt(body.invitado_valor, 190);
+    if (invNombre && ic && iv) {
+      if (!contactoValido({ canal: ic, valor: iv })) return json({ error: 'Revisa el contacto de quien invitas' }, 422);
+      invCanal = ic; invValor = iv;
+    }
   } else {
-    if (!ROLES.has(txt(body.rol, 20))) return json({ error: 'Cuéntanos tu relación con el local o los eventos' }, 422);
-    if (!txt(body.nombre_comercial, 160) || !txt(body.razon_social, 160)) return json({ error: 'Faltan el nombre del local y la razón social' }, 422);
-    if (!RIF.test(rif)) return json({ error: 'Revisa el RIF' }, 422);
-    if (!txt(body.municipio, 80) || !txt(body.direccion, 200)) return json({ error: 'Completa la dirección' }, 422);
+    local = txt(body.nombre_local, 160) || null;
+    if (!local) return json({ error: 'Falta el nombre del local' }, 422);
     if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return json({ error: 'Marca el punto en el mapa' }, 422);
   }
 
   try {
     // El @ es solo un deseo: no se reserva ni se garantiza. Duplicados se revisan a mano.
     await getPool().execute(
-      `INSERT INTO registros (perfil, nombre, apellido, email, whatsapp, username_deseado, intereses, impulso,
-         rol, cargo, nombre_comercial, razon_social, rif, tipo_local, aforo, instagram,
-         estado, municipio, sector, direccion, edificio, referencia, lat, lng, fuente, ip)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [perfil, nombre, apellido, email, whatsapp, username || null, intereses || null, impulso,
-       perfil === 'organizador' ? txt(body.rol, 20) : null, txt(body.cargo, 80) || null,
-       txt(body.nombre_comercial, 160) || null, txt(body.razon_social, 160) || null, perfil === 'organizador' ? rif : null,
-       txt(body.tipo_local, 60) || null, Number.parseInt(txt(body.aforo, 7), 10) || null, txt(body.instagram, 60) || null,
-       txt(body.estado, 60) || null, txt(body.municipio, 80) || null, txt(body.sector, 120) || null,
-       txt(body.direccion, 200) || null, txt(body.edificio, 120) || null, txt(body.referencia, 200) || null,
-       lat, lng, txt(body.fuente, 60) || 'landing', clientAddress ?? null],
+      `INSERT INTO registros (perfil, nombre_completo, contacto_canal, contacto_valor, username_deseado, intereses, impulso,
+         invitado_nombre, invitado_canal, invitado_valor, nombre_local, referencia, lat, lng, fuente, ip)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [perfil, nombre, cCanal, cValor, username, intereses, impulso, invNombre, invCanal, invValor,
+       local, perfil === 'organizador' ? txt(body.referencia, 200) || null : null,
+       perfil === 'organizador' ? lat : null, perfil === 'organizador' ? lng : null,
+       txt(body.fuente, 60) || 'landing', clientAddress ?? null],
     );
     return json({ ok: true });
   } catch (e) {
