@@ -129,7 +129,7 @@ export default function HypeForm() {
 
   return (
     <section className={`hf${paso === 'inicio' ? ' hf-auto' : ''}`} aria-live="polite">
-      <div className="hf-progress" aria-hidden="true"><i style={{ width: `${progreso}%` }} /></div>
+      <div className="hf-progress" aria-hidden="true"><i style={{ transform: `scaleX(${progreso / 100})` }} /></div>
       <input tabIndex={-1} autoComplete="off" className="hf-hp" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} />
 
       {paso === 'inicio' && (
@@ -161,7 +161,7 @@ export default function HypeForm() {
                 <li key={i.id}>
                   <button type="button" className={`hf-item${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(i.id)}>
                     <span className="hf-item-top"><Icono n={i.id} /><span className="hf-item-label">{i.label}</span><span className="hf-pct">{on ? <Icono n="check" size={18} /> : ''}</span></span>
-                    <span className="hf-bar"><i style={{ width: `${barra(i.id)}%` }} /></span>
+                    <span className="hf-bar"><i style={{ transform: `scaleX(${barra(i.id) / 100})` }} /></span>
                   </button>
                 </li>
               );
@@ -193,7 +193,7 @@ export default function HypeForm() {
           {impulso && (
             <div className={`hf-meter${impulsado ? ' boom' : ''}`}>
               <span className="hf-item-top"><span>{nombreDe(impulso)}</span><span className="hf-pct">{impulsado ? '100% Hype' : 'Listo para impulsar'}</span></span>
-              <span className="hf-bar big"><i style={{ width: `${barra(impulso)}%` }} /></span>
+              <span className="hf-bar big"><i style={{ transform: `scaleX(${barra(impulso) / 100})` }} /></span>
             </div>
           )}
           <div className="hf-row">
@@ -232,7 +232,7 @@ export default function HypeForm() {
               <input value={user} onChange={(e) => setUser(limpiarUser(e.target.value))}
                 autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="tuusuario" />
             </span>
-            <small>Podrías ser el primer @Luis o la primera @María ¿Quién sabe? 👀</small>
+            <small>Podrías ser el primer @Luis o la primera @María ¿Quién sabe?</small>
           </label>
           {Permiso}
           {Aviso}
