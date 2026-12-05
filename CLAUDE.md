@@ -9,3 +9,4 @@
 - La página debe compilar en ambos modos: `npm run build` (Hostinger) y `npm run build:pages` (GitHub Pages).
 - Cambios por rama + pull request; `main` se publica sola en Hostinger y en Pages.
 - Contexto de producto en `docs/CONTEXTO.md`; despliegue en `docs/DEPLOY.md`.
+- Antes de entregar cualquier pantalla, revisarla con la skill `unslop` (y `hallmark` para páginas nuevas). Ver `.claude/skills/LEEME.md`.
