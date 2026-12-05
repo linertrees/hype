@@ -9,6 +9,20 @@
   --hype-ink: #1F2629;
   --hype-night: #272E32;
 
+  /* Derivados: siempre a partir de los colores de arriba */
+  --hype-muted: #5A6469;         /* texto secundario sobre fondo claro (contraste AA) */
+  --hype-disabled: #6D777C;      /* texto de botón desactivado */
+  --hype-placeholder: #9AA2A6;   /* placeholder de campos */
+  --hype-error: #B3261E;         /* texto de error legible sobre fondo claro */
+  --hype-line: color-mix(in srgb, var(--hype-gray) 14%, transparent);
+  --hype-line-strong: color-mix(in srgb, var(--hype-gray) 28%, transparent);
+  --hype-wash: color-mix(in srgb, var(--hype-gray) 8%, transparent);
+  --hype-wash-strong: color-mix(in srgb, var(--hype-gray) 12%, transparent);
+  --hype-pink-hover: color-mix(in srgb, var(--hype-pink) 82%, var(--hype-white));
+  --hype-pink-glow: color-mix(in srgb, var(--hype-pink) 35%, transparent);
+  --hype-shadow: color-mix(in srgb, var(--hype-ink) 30%, transparent);
+  --hype-white-soft: color-mix(in srgb, var(--hype-white) 78%, transparent);
+
   /* Neue Haas Display solo si hay licencia web; mientras tanto, Inter Tight. */
   --font-display: "Neue Haas Grotesk Display Pro", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --font-text: "Inter Tight", "Helvetica Neue", Arial, sans-serif;

@@ -28,14 +28,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 </html>
 <style is:global>
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
+  html, body { margin: 0; overflow-x: clip; }
   html { background: var(--hype-gray); }
   body { min-height: 100svh; }
   body {
     background: var(--hype-gray);
-    color: #fff;
+    color: var(--hype-white);
     font: 17px/1.55 var(--font-text);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; line-height: 1.04; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; line-height: 1.04; text-wrap: balance; }
 </style>
