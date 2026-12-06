@@ -1,36 +1,24 @@
--- Tabla de pre-registro de la landing de Hype (MySQL 8 / MariaDB de Hostinger)
--- Ejecutar una vez desde phpMyAdmin en la base creada para la landing
--- Cada envío es una fila; el @ es solo un deseo y no se reserva
-CREATE TABLE IF NOT EXISTS registros (
-  id               INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  perfil           ENUM('explorador','organizador') NOT NULL COMMENT 'Encontrar planes u Organizar eventos',
-  estado_revision  ENUM('pendiente','aprobado','rechazado') NOT NULL DEFAULT 'pendiente',
-
-  -- Ambos perfiles
-  nombre_completo  VARCHAR(160) NOT NULL,
-  contacto_canal   ENUM('whatsapp','correo','instagram','tiktok') NOT NULL,
-  contacto_valor   VARCHAR(190) NOT NULL,
-
-  -- Encontrar planes
-  username_deseado VARCHAR(20)  NULL COMMENT '@ que le gustaría, sin arroba, no garantizado',
-  intereses        VARCHAR(200) NULL COMMENT 'Jaipeados, separados por coma',
-  impulso          VARCHAR(40)  NULL COMMENT 'Interés que impulsó',
-  invitado_nombre  VARCHAR(120) NULL COMMENT 'Con quién saldría',
-  invitado_canal   ENUM('whatsapp','correo','instagram','tiktok') NULL,
-  invitado_valor   VARCHAR(190) NULL,
-
-  -- Organizar eventos
-  nombre_local     VARCHAR(160) NULL,
-  referencia       VARCHAR(200) NULL,
-  lat              DECIMAL(9,6) NULL,
-  lng              DECIMAL(9,6) NULL,
-
-  fuente           VARCHAR(60)  NOT NULL DEFAULT 'landing' COMMENT 'utm o canal de origen',
-  ip               VARCHAR(64)  NULL,
-  creado_en        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-  KEY idx_perfil (perfil),
-  KEY idx_contacto (contacto_valor),
-  KEY idx_username (username_deseado),
+-- Tabla del preregistro de la landing de Hype (MySQL 8 / MariaDB de Hostinger)
+-- No hace falta correrla a mano: la web la crea sola en el primer registro.
+-- Queda aquí como referencia o por si prefieres crearla desde phpMyAdmin.
+CREATE TABLE IF NOT EXISTS preregistro (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  rol         ENUM('explorador','host') NOT NULL,
+  nombre      VARCHAR(120) NOT NULL,
+  canal       ENUM('whatsapp','correo') NOT NULL,
+  contacto    VARCHAR(190) NOT NULL,
+  usuario     VARCHAR(30)  NULL COMMENT 'Explorador: @ deseado (no garantizado). Host: Instagram del negocio',
+  pais        VARCHAR(60)  NULL,
+  ciudad      VARCHAR(80)  NULL,
+  negocio     VARCHAR(160) NULL,
+  tipo_host   ENUM('negocio','productora','ticketera') NULL,
+  lat         DECIMAL(9,6) NULL,
+  lng         DECIMAL(9,6) NULL,
+  respuestas  TEXT         NOT NULL COMMENT 'JSON con el resto de respuestas del form',
+  fuente      VARCHAR(60)  NOT NULL DEFAULT 'landing',
+  ip          VARCHAR(64)  NULL,
+  creado_en   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_rol (rol),
+  KEY idx_contacto (contacto),
   KEY idx_creado (creado_en)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

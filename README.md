@@ -20,7 +20,7 @@ src/layouts/Base.astro        <head>, fuentes y estilos globales
 src/styles/tokens.css         colores y tipografías de marca
 src/server/registro.ts        API de registro (solo en Hostinger)
 public/brand/                 logos e isotipos en SVG
-db/schema.sql                 tabla `registros` para MySQL
+db/schema.sql                 tabla `preregistro` para MySQL (la web la crea sola)
 docs/DEPLOY.md                guía paso a paso para publicar
 docs/CONTEXTO.md              producto, decisiones y pendientes
 ```
