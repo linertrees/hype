@@ -1,11 +1,14 @@
 ---
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource/geist-mono/latin-500.css';
 import '../styles/tokens.css';
 interface Props { title?: string; description?: string }
 const {
-  title = 'Hype · ¿Qué planes hacer en tu ciudad en tiempo real?',
-  description = 'Hype: los planes de tu ciudad en tiempo real. Muy pronto, 2027.',
+  title = 'Hype · Aquí está pasando',
+  description = 'Lo que pasa en tu ciudad, cuando pasa. Llega en 2027, entérate antes.',
 } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const og = new URL(`${base}/cierre/cierre-16x9.jpg`, Astro.site).href;
 ---
 <!doctype html>
 <html lang="es-VE">
@@ -14,13 +17,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta name="theme-color" content="#3F484D" />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#272E32" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
     <slot />
@@ -29,13 +32,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <style is:global>
   * { box-sizing: border-box; }
   html, body { margin: 0; overflow-x: clip; }
-  html { background: var(--hype-gray); }
-  body { min-height: 100svh; }
+  html { background: var(--hype-night); scroll-behavior: smooth; }
   body {
-    background: var(--hype-gray);
+    min-height: 100svh;
+    background: var(--hype-night);
     color: var(--hype-white);
-    font: 17px/1.55 var(--font-text);
+    font: 15px/1.45 var(--font-text);
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; line-height: 1.04; text-wrap: balance; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--hype-pink); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
 </style>

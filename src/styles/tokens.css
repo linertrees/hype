@@ -23,7 +23,10 @@
   --hype-shadow: color-mix(in srgb, var(--hype-ink) 30%, transparent);
   --hype-white-soft: color-mix(in srgb, var(--hype-white) 78%, transparent);
 
-  /* Neue Haas Display solo si hay licencia web; mientras tanto, Inter Tight. */
-  --font-display: "Neue Haas Grotesk Display Pro", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  --font-text: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --hype-mist: #A7B0B4;          /* texto secundario sobre fondo oscuro (Alta v2) */
+
+  /* Geist (licencia OFL), elegida por Gustavo para la alta. */
+  --font-display: "Geist Variable", "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Geist Variable", "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
 }

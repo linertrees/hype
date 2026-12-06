@@ -17,6 +17,8 @@
   "dependencies": {
     "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^5.0.7",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
     "astro": "^7.4.13",
     "leaflet": "^1.9.4",
     "mysql2": "^3.26.0",

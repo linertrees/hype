@@ -28,9 +28,8 @@ Hay dos lugares donde vive la web. Los dos se alimentan de este repositorio.
    - Contraseña: genera una fuerte y guárdala en tu gestor de contraseñas.
 4. Clic en **Create**. Anota el nombre completo de la base, el usuario y el **host**
    (aparece en la misma pantalla; suele ser `localhost` o algo como `srv123.hstgr.io`).
-5. Junto a la base, clic en **Enter phpMyAdmin**.
-6. En phpMyAdmin: pestaña **SQL**, pega el contenido de [`db/schema.sql`](../db/schema.sql) y clic en **Go**.
-   Debe aparecer la tabla `registros`.
+5. No hace falta crear tablas: la web crea la tabla `preregistro` sola con el primer registro.
+   (Si prefieres hacerlo a mano: phpMyAdmin → pestaña **SQL** → pega [`db/schema.sql`](../db/schema.sql) → **Go**.)
 
 ---
 
@@ -41,8 +40,8 @@ Hay dos lugares donde vive la web. Los dos se alimentan de este repositorio.
 > Si no tiene nada importante: **Websites → aquihype.com → ⋯ → Delete website**.
 > Ojo: no toques la zona DNS ni los registros MX si ya usas correo con ese dominio.
 
-1. **hPanel → Websites → Add Website → Node.js web app**
-   (en algunos paneles: **Create site → Web App**).
+1. **hPanel → Create site → Web App** (*Deploy your app from GitHub*).
+   En otros paneles aparece como **Websites → Add Website → Node.js web app**.
 2. **Connect a domain:** elige **aquihype.com** (marcado como *Owned*) → **Next**.
 3. **Import your Git repository → Connect with GitHub**.
    GitHub te pedirá instalar la app de Hostinger: dale acceso solo a `linertrees/hype` → **Install & Authorize**.
@@ -67,7 +66,7 @@ Hay dos lugares donde vive la web. Los dos se alimentan de este repositorio.
    | `HOST` | `0.0.0.0` |
 7. **Review and deploy → Deploy**. Espera a ver **Deployment completed!**
    Si falla, abre **Build logs**, copia el error y pásamelo.
-8. Abre https://aquihype.com, regístrate con tu correo y revisa en phpMyAdmin que aparezca la fila en `registros`.
+8. Abre https://aquihype.com, regístrate con tu correo y revisa en phpMyAdmin que aparezca la fila en `preregistro`.
 
 Desde ese momento, **cada push a `main` se publica solo** en aquihype.com.
 
@@ -75,13 +74,24 @@ Desde ese momento, **cada push a `main` se publica solo** en aquihype.com.
 
 ## D. Ver los registros
 
-- Rápido: **phpMyAdmin → registros → Browse**.
-- Exportar a Excel: **phpMyAdmin → registros → Export → CSV**.
+- Rápido: **phpMyAdmin → preregistro → Browse**.
+- Exportar a Excel: **phpMyAdmin → preregistro → Export → CSV**.
 
 ## Si algo sale mal
 
 | Síntoma | Causa probable |
 |---|---|
-| No aparece la opción *Node.js web app* | El plan no la incluye: escríbele al soporte de Hostinger y pregunta por "Node.js web apps" en tu plan. |
-| El formulario dice "No pudimos guardar tu registro" | Variables `DB_*` mal escritas o la tabla no existe (paso B.6). |
+| No aparece la opción *Web App* | El plan no la incluye: escríbele al soporte de Hostinger y pregunta por "Node.js web apps" en tu plan. |
+| El formulario dice "No pudimos guardar tu registro" | Variables `DB_*` mal escritas o el usuario no tiene permisos sobre la base (paso B). |
 | La página no carga tras el deploy | Revisa que *Entry file* sea `dist/server/entry.mjs`. |
+
+## Qué guarda cada registro
+
+Columnas fijas: `rol` (explorador u host), `nombre`, `canal` y `contacto`, `usuario` (el @ que pide el Explorador, sin garantía, o el Instagram del negocio),
+`pais` y `ciudad` (Explorador), `negocio`, `tipo_host`, `lat` y `lng` (Host), `fuente` (utm_source o ref del enlace) y `creado_en`.
+El resto de respuestas (intereses con su porcentaje, cuándo sale, con quién, rol en el negocio, aforo, entradas, qué mostraría, ambiente) va en `respuestas` como JSON.
+
+## Video del cierre
+
+Los loops están en `public/cierre/` (`cierre-16x9.mp4` para pantallas horizontales y `cierre-9x16.mp4` para el teléfono, con su póster `.jpg`).
+Para cambiarlos basta con reemplazar esos archivos con el mismo nombre. El video se carga solo cuando la persona llega cerca del cierre.

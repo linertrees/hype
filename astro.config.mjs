@@ -26,6 +26,8 @@ export default defineConfig({
   integrations: [react(), registroApi],
   adapter: isPages ? undefined : node({ mode: 'standalone' }),
   vite: {
+    // Safari de iOS 15-17 necesita -webkit-backdrop-filter: que el minificador no lo quite
+    build: { cssTarget: ['chrome100', 'safari15', 'firefox100'] },
     define: { 'import.meta.env.PUBLIC_MAQUETA': JSON.stringify(isPages) },
   },
 });

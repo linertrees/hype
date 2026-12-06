@@ -2,75 +2,71 @@ import { useEffect, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 
 /**
- * Selector de punto en el mapa (OpenStreetMap + Leaflet, sin API key ni costo).
- * Arrastra el mapa o toca para mover el pin. "Usar mi ubicación" pide permiso al navegador.
+ * Mapa para ubicar el negocio (OpenStreetMap + Leaflet, sin API key ni costo).
+ * El Punto Hype queda fijo al centro: se mueve el mapa hasta la puerta.
+ * La búsqueda de zona usa Nominatim (gratis, uso bajo).
  */
-type Punto = { lat: number; lng: number };
-const INICIO: Punto = { lat: 10.4917, lng: -66.8538 }; // centro de referencia; el usuario lo mueve
+export type Punto = { lat: number; lng: number };
+const INICIO: Punto = { lat: 10.4917, lng: -66.8538 }; // solo referencia inicial, el usuario lo mueve
 
-export default function MapaPin({ onChange }: { onChange: (p: Punto | null) => void }) {
+export default function MapaPin({ onChange, onZona }: { onChange: (p: Punto) => void; onZona: (z: string) => void }) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<import('leaflet').Map | null>(null);
-  const pin = useRef<import('leaflet').Marker | null>(null);
-  const [marcado, setMarcado] = useState(false);
+  const [zona, setZona] = useState('');
   const [aviso, setAviso] = useState('');
+  const [buscando, setBuscando] = useState(false);
 
   useEffect(() => {
     let vivo = true;
     import('leaflet').then((L) => {
       if (!vivo || !caja.current || mapa.current) return;
-      const m = L.map(caja.current, { zoomControl: true, attributionControl: true }).setView([INICIO.lat, INICIO.lng], 13);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap',
-      }).addTo(m);
-      const icono = L.divIcon({ className: 'hf-pin', html: '<span></span>', iconSize: [28, 28], iconAnchor: [14, 28] });
-      const colocar = (p: Punto) => {
-        if (!pin.current) {
-          pin.current = L.marker([p.lat, p.lng], { icon: icono, draggable: true }).addTo(m);
-          pin.current.on('dragend', () => {
-            const ll = pin.current!.getLatLng();
-            onChange({ lat: ll.lat, lng: ll.lng });
-          });
-        } else pin.current.setLatLng([p.lat, p.lng]);
-        setMarcado(true);
-        onChange(p);
-      };
-      m.on('click', (e) => colocar({ lat: e.latlng.lat, lng: e.latlng.lng }));
-      (m as unknown as { _colocar: typeof colocar })._colocar = colocar;
+      const m = L.map(caja.current, { zoomControl: false, attributionControl: true }).setView([INICIO.lat, INICIO.lng], 14);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+      m.on('moveend', () => {
+        const c = m.getCenter();
+        onChange({ lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) });
+      });
       mapa.current = m;
-      window.setTimeout(() => m.invalidateSize(), 50);
+      window.setTimeout(() => m.invalidateSize(), 60);
     });
     return () => {
       vivo = false;
       mapa.current?.remove();
       mapa.current = null;
-      pin.current = null;
     };
   }, []);
 
-  const miUbicacion = () => {
+  const buscar = async () => {
+    const q = zona.trim();
+    if (q.length < 3) return;
+    setBuscando(true);
     setAviso('');
-    if (!navigator.geolocation) return setAviso('Tu navegador no permite ubicar, toca el mapa para marcar el punto');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        mapa.current?.setView([p.lat, p.lng], 17);
-        (mapa.current as unknown as { _colocar?: (p: Punto) => void })?._colocar?.(p);
-      },
-      () => setAviso('No pudimos ubicarte, toca el mapa para marcar el punto'),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=es&q=${encodeURIComponent(q)}`);
+      const [hit] = (await r.json()) as { lat: string; lon: string }[];
+      if (!hit) setAviso('No encontramos esa zona, prueba con otra referencia.');
+      else mapa.current?.setView([+hit.lat, +hit.lon], 16);
+    } catch {
+      setAviso('No pudimos buscar ahora, mueve el mapa a mano.');
+    } finally {
+      setBuscando(false);
+    }
   };
 
   return (
-    <div className="hf-map">
-      <div ref={caja} className="hf-map-box" role="application" aria-label="Mapa para marcar la ubicación del local" />
-      <div className="hf-map-bar">
-        <span>{marcado ? 'Punto marcado, puedes arrastrarlo' : 'Toca el mapa donde está tu local'}</span>
-        <button type="button" className="hf-ghost sm" onClick={miUbicacion}>Usar mi ubicación</button>
+    <div className="pr-mapa">
+      <label className={`pr-campo solo${zona ? ' lleno' : ''}`}>
+        <input value={zona} placeholder="Busca tu zona" enterKeyHint="search" autoComplete="off"
+          onChange={(e) => { setZona(e.target.value); onZona(e.target.value); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); buscar(); } }}
+          onBlur={buscar} aria-label="Busca tu zona" />
+        {buscando && <span className="pr-cargando" aria-hidden="true" />}
+      </label>
+      <div className="pr-mapa-caja">
+        <div ref={caja} className="pr-mapa-lienzo" role="application" aria-label="Mapa, muévelo hasta tu puerta" />
+        <span className="pr-mapa-punto" aria-hidden="true"><i /></span>
       </div>
-      {aviso && <p className="hf-error">{aviso}</p>}
+      {aviso && <p className="pr-error">{aviso}</p>}
     </div>
   );
 }
