@@ -381,8 +381,8 @@ function Campo({ label, valor, onChange, tipo = 'text', autoComplete = 'off', so
   label: string; valor: string; onChange: (v: string) => void; tipo?: string; autoComplete?: string; soloPlaceholder?: boolean; ok?: boolean;
 }) {
   return (
-    <label className={`pr-campo${valor ? ' lleno' : ''}${soloPlaceholder ? ' solo' : ''}${ok ? ' ok' : ''}`}>
-      {!soloPlaceholder && <span>{label}</span>}
+    <label className={`pr-campo${valor ? ' lleno' : ''}${soloPlaceholder && !valor ? ' solo' : ''}${ok ? ' ok' : ''}`}>
+      {(!soloPlaceholder || valor) && <span>{label}</span>}
       <input type={tipo} value={valor} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete}
         inputMode={tipo === 'tel' ? 'tel' : tipo === 'email' ? 'email' : undefined}
         autoCapitalize={tipo === 'text' && !soloPlaceholder ? 'words' : 'none'} spellCheck={false}

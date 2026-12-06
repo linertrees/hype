@@ -49,12 +49,16 @@ Hay dos lugares donde vive la web. Los dos se alimentan de este repositorio.
 5. **Build and output settings** (revisa que quede así):
    | Campo | Valor |
    |---|---|
-   | Framework preset | Astro (si no aparece: *Other*) |
+   | Application type | Astro |
    | Node version | 22 |
    | Root directory | `/` |
    | Package manager | npm |
-   | Build command | `npm run build` |
-   | Entry file | `dist/server/entry.mjs` |
+   | Build script | `build` |
+   | Output directory | `dist` |
+   | Entry file | `server/entry.mjs` (relativo a `dist`, **sin** `dist/` delante) |
+
+   > Si el Entry file queda vacío, Hostinger publica el sitio como estático, no arranca el servidor
+   > y aquihype.com responde **403 Forbidden**.
 6. **Environment Variables → Add**, una por una, con los datos del paso B:
    | Nombre | Valor |
    |---|---|
@@ -83,7 +87,7 @@ Desde ese momento, **cada push a `main` se publica solo** en aquihype.com.
 |---|---|
 | No aparece la opción *Web App* | El plan no la incluye: escríbele al soporte de Hostinger y pregunta por "Node.js web apps" en tu plan. |
 | El formulario dice "No pudimos guardar tu registro" | Variables `DB_*` mal escritas o el usuario no tiene permisos sobre la base (paso B). |
-| La página no carga tras el deploy | Revisa que *Entry file* sea `dist/server/entry.mjs`. |
+| 403 Forbidden o la página no carga tras el deploy | *Output directory* `dist` y *Entry file* `server/entry.mjs`; luego **Redeploy**. |
 
 ## Qué guarda cada registro
 
