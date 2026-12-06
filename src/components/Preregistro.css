@@ -33,6 +33,12 @@ body.form-abierto { overflow: hidden; }
 .pr-c .pr-reticula { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='82' height='128'%3E%3Cg fill='%231F2629' fill-opacity='.035'%3E%3Crect width='64' height='46' rx='6'/%3E%3Crect x='22' y='64' width='64' height='46' rx='6'/%3E%3Crect x='-60' y='64' width='64' height='46' rx='6'/%3E%3C/g%3E%3C/svg%3E"); }
 /* Oscurece la retícula de forma pareja en toda la pantalla, sin manchas */
 .pr-velo { position: absolute; inset: 0; pointer-events: none; background: var(--bg); opacity: .45; }
+.pr-luz { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.pr.con-luz .pr-luz {
+  opacity: 1;
+  background: radial-gradient(circle 280px at var(--lx) var(--ly), color-mix(in srgb, var(--hype-white) 7%, transparent), transparent);
+}
+.pr-c.con-luz .pr-luz { background: radial-gradient(circle 280px at var(--lx) var(--ly), color-mix(in srgb, var(--hype-pink) 12%, transparent), transparent); }
 
 .pr > header, .pr-cuerpo, .pr-pie { position: relative; width: 100%; max-width: 420px; margin: 0 auto; }
 
