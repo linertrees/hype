@@ -330,13 +330,16 @@ export default function Preregistro() {
 
       <footer className="pr-pie">
         {esContacto && (
-          <label className="pr-acepto">
-            <input type="checkbox" checked={acepta} onChange={(e) => { setAcepta(e.target.checked); setError(''); }} />
-            <span>
+          <div className={`pr-acepto${acepta ? ' on' : ''}`}>
+            <button type="button" role="checkbox" aria-checked={acepta} aria-labelledby="pr-acepto-txt" className="pr-check"
+              onClick={() => { setAcepta(!acepta); setError(''); }}>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 10.4l2.6 2.6L14 7.6" /></svg>
+            </button>
+            <span id="pr-acepto-txt" onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) { setAcepta(!acepta); setError(''); } }}>
               Acepto la <a href={`${BASE}/privacidad`} target="_blank" rel="noopener">Política de privacidad</a> y
               los <a href={`${BASE}/terminos`} target="_blank" rel="noopener">Términos</a>. Hype solo te escribirá sobre el lanzamiento.
             </span>
-          </label>
+          </div>
         )}
         {error && <p className="pr-error" role="alert">{error}</p>}
         <button type="button" className={`pr-cta${listo ? '' : ' apagado'}`} onClick={seguir} disabled={enviando} aria-disabled={!listo}>
