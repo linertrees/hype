@@ -62,7 +62,7 @@ Hay dos lugares donde vive la web. Los dos se alimentan de este repositorio.
 6. **Environment Variables → Add**, una por una, con los datos del paso B:
    | Nombre | Valor |
    |---|---|
-   | `DB_HOST` | host de la base |
+   | `DB_HOST` | `127.0.0.1` (no `localhost`: en Node 17+ resuelve a ::1 y Hostinger lo rechaza) |
    | `DB_PORT` | `3306` |
    | `DB_USER` | usuario completo (con prefijo) |
    | `DB_PASSWORD` | la contraseña |
