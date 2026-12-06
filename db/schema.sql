@@ -17,8 +17,14 @@ CREATE TABLE IF NOT EXISTS preregistro (
   respuestas  TEXT         NOT NULL COMMENT 'JSON con el resto de respuestas del form',
   fuente      VARCHAR(60)  NOT NULL DEFAULT 'landing',
   ip          VARCHAR(64)  NULL,
+  consentimiento_en TIMESTAMP NULL COMMENT 'Cuándo aceptó la Política de privacidad',
+  politica_version  VARCHAR(20) NULL COMMENT 'Versión de la política que aceptó',
   creado_en   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_rol (rol),
   KEY idx_contacto (contacto),
   KEY idx_creado (creado_en)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Si la tabla ya existía antes del 6 dic 2026, la web agrega sola estas dos columnas.
+-- A mano sería:
+-- ALTER TABLE preregistro ADD COLUMN consentimiento_en TIMESTAMP NULL, ADD COLUMN politica_version VARCHAR(20) NULL;

@@ -8,4 +8,4 @@
 - No subir archivos de fuentes comerciales (Neue Haas) sin licencia web confirmada.
 - La página debe compilar en ambos modos: `npm run build` (Hostinger) y `npm run build:pages` (GitHub Pages).
 - Cambios por rama + pull request; `main` se publica sola en Hostinger y en Pages.
-- Contexto de producto en `docs/CONTEXTO.md`; despliegue en `docs/DEPLOY.md`.
+- Contexto de producto en `docs/CONTEXTO.md`; despliegue en `docs/DEPLOY.md`; seguridad y datos en `docs/SEGURIDAD.md`.

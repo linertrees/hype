@@ -42,6 +42,7 @@ export default function Preregistro() {
   const [numero, setNumero] = useState(0);
   const [compartido, setCompartido] = useState('');
   const [hp, setHp] = useState('');
+  const [acepta, setAcepta] = useState(false);
 
   // Explorador
   const [intereses, setIntereses] = useState<Record<string, number>>(() => Object.fromEntries(INTERESES.map((i) => [i.id, 0])));
@@ -125,6 +126,7 @@ export default function Preregistro() {
       case 'h-contacto':
         if (nombre.trim().length < 2) return 'Escribe tu nombre.';
         if (!contactoValido(canal, contacto)) return canal === 'whatsapp' ? 'Revisa el número, faltan dígitos.' : 'Ese correo no parece completo.';
+        if (!acepta) return 'Para seguir, acepta la Política de privacidad.';
         return '';
       default: return '';
     }
@@ -136,7 +138,7 @@ export default function Preregistro() {
     setError('');
     const fuente = new URLSearchParams(location.search).get('utm_source') || new URLSearchParams(location.search).get('ref') || 'landing';
     const datos = {
-      rol, nombre: nombre.trim(), canal, contacto: contacto.trim(), fuente, website: hp,
+      rol, nombre: nombre.trim(), canal, contacto: contacto.trim(), fuente, website: hp, acepta,
       ...(rol === 'explorador'
         ? { intereses, cuando, con_quien: quien, pais: pais.trim(), ciudad: ciudad.trim(), usuario: limpiarUsuario(usuario) }
         : {
@@ -327,7 +329,15 @@ export default function Preregistro() {
       </div>
 
       <footer className="pr-pie">
-        {esContacto && <p className="pr-legal">Al tocar Avísenme aceptas que Hype<br />te escriba sobre el lanzamiento.</p>}
+        {esContacto && (
+          <label className="pr-acepto">
+            <input type="checkbox" checked={acepta} onChange={(e) => { setAcepta(e.target.checked); setError(''); }} />
+            <span>
+              Acepto la <a href={`${BASE}/privacidad`} target="_blank" rel="noopener">Política de privacidad</a> y
+              los <a href={`${BASE}/terminos`} target="_blank" rel="noopener">Términos</a>. Hype solo te escribirá sobre el lanzamiento.
+            </span>
+          </label>
+        )}
         {error && <p className="pr-error" role="alert">{error}</p>}
         <button type="button" className={`pr-cta${listo ? '' : ' apagado'}`} onClick={seguir} disabled={enviando} aria-disabled={!listo}>
           {boton}

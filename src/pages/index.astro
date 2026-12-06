@@ -114,7 +114,8 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
       <img class="logo" src={`${base}/brand/hype-logo.svg`} alt="Hype" width="72" height="40" loading="lazy" />
       <h2 class="display">Aquí está pasando</h2>
     </div>
-    <p class="redes"><a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">@aquihype</a> en <a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.tiktok.com/@aquihype" target="_blank" rel="noopener">TikTok</a></p>
+    <p class="redes"><a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">@aquihype</a> en <a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.tiktok.com/@aquihype" target="_blank" rel="noopener">TikTok</a>
+      <span class="legales"><a href={`${base}/privacidad`}>Privacidad</a> · <a href={`${base}/terminos`}>Términos</a></span></p>
   </section>
 
   <Preregistro client:idle />
@@ -422,5 +423,6 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   }
   .redes a { color: inherit; text-decoration: none; }
   .redes a:hover { color: var(--hype-pink); }
+  .legales { display: block; margin-top: 8px; color: var(--hype-mist); }
   @media (min-width: 900px) { .arriba { top: 8%; gap: 18px; } }
 </style>

@@ -4,6 +4,7 @@ import {
   AFORO, AMBIENTE, CON_QUIEN, CUANDO, ENTRADAS, INTERESES, MOSTRAR, ROLES_NEGOCIO, TIPOS_HOST,
   contactoValido, ids, limpiarUsuario, usuarioValido, type Canal,
 } from '../lib/preregistro';
+import { LEGAL } from '../lib/legal';
 
 export const prerender = false;
 
@@ -39,11 +40,38 @@ const CREAR_TABLA = `CREATE TABLE IF NOT EXISTS preregistro (
   respuestas  TEXT         NOT NULL COMMENT 'JSON con el resto de respuestas del form',
   fuente      VARCHAR(60)  NOT NULL DEFAULT 'landing',
   ip          VARCHAR(64)  NULL,
+  consentimiento_en TIMESTAMP NULL COMMENT 'Cuándo aceptó la Política de privacidad',
+  politica_version  VARCHAR(20) NULL COMMENT 'Versión de la política que aceptó',
   creado_en   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_rol (rol),
   KEY idx_contacto (contacto),
   KEY idx_creado (creado_en)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`;
+
+// Tablas creadas antes del 6 dic 2026 no tienen las columnas de consentimiento
+const COLUMNAS_NUEVAS: [string, string][] = [
+  ['consentimiento_en', "TIMESTAMP NULL COMMENT 'Cuándo aceptó la Política de privacidad'"],
+  ['politica_version', "VARCHAR(20) NULL COMMENT 'Versión de la política que aceptó'"],
+];
+async function asegurarTabla(db: mysql.Pool) {
+  await db.query(CREAR_TABLA);
+  for (const [col, def] of COLUMNAS_NUEVAS) {
+    const [filas] = await db.query<mysql.RowDataPacket[]>('SHOW COLUMNS FROM preregistro LIKE ?', [col]);
+    if (!filas.length) await db.query(`ALTER TABLE preregistro ADD COLUMN ${col} ${def}`);
+  }
+}
+
+// Solo se aceptan envíos desde la propia web
+const ORIGENES = new Set(['https://aquihype.com', 'https://www.aquihype.com']);
+const origenValido = (origin: string | null, host: string | null) => {
+  if (!origin) return true; // algunos navegadores no la mandan en el mismo sitio
+  if (ORIGENES.has(origin)) return true;
+  try {
+    const u = new URL(origin);
+    return u.host === host || u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  } catch { return false; }
+};
+const MAX_BYTES = 8_000;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -66,14 +94,28 @@ function demasiados(ip: string) {
 }
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
+  if (!origenValido(request.headers.get('origin'), request.headers.get('host'))) return json({ error: 'Origen no permitido' }, 403);
+  if (!(request.headers.get('content-type') ?? '').includes('application/json')) return json({ error: 'Solicitud inválida' }, 415);
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BYTES) return json({ error: 'Solicitud muy grande' }, 413);
+
   let b: Record<string, unknown>;
-  try { b = await request.json(); } catch { return json({ error: 'Solicitud inválida' }, 400); }
+  try {
+    const crudo = await request.text();
+    if (crudo.length > MAX_BYTES) return json({ error: 'Solicitud muy grande' }, 413);
+    const p: unknown = JSON.parse(crudo);
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('forma');
+    b = p as Record<string, unknown>;
+  } catch { return json({ error: 'Solicitud inválida' }, 400); }
 
   // Honeypot: si un bot lo llena, respondemos OK sin guardar
   if (txt(b.website, 200)) return json({ ok: true, numero: 0 });
 
-  const ip = (request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress || '').slice(0, 64);
+  // La última IP de x-forwarded-for la agrega el proxy de Hostinger; la primera la puede inventar cualquiera
+  const ip = (request.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || clientAddress || '').slice(0, 64);
   if (ip && demasiados(ip)) return json({ error: 'Demasiados intentos, prueba en unos minutos.' }, 429);
+
+  // Consentimiento explícito: sin la casilla marcada no se guarda nada
+  if (b.acepta !== true) return json({ error: 'Para seguir, acepta la Política de privacidad.' }, 422);
 
   const rol = b.rol === 'host' ? 'host' : 'explorador';
   const nombre = txt(b.nombre, 120);
@@ -127,14 +169,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   try {
     const db = getPool();
-    if (!tablaLista) { await db.query(CREAR_TABLA); tablaLista = true; }
+    if (!tablaLista) { await asegurarTabla(db); tablaLista = true; }
     // El @ es solo un deseo: no se reserva ni se garantiza. Duplicados se revisan a mano.
     const [r] = await db.execute<mysql.ResultSetHeader>(
-      `INSERT INTO preregistro (rol, nombre, canal, contacto, usuario, pais, ciudad, negocio, tipo_host, lat, lng, respuestas, fuente, ip)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO preregistro (rol, nombre, canal, contacto, usuario, pais, ciudad, negocio, tipo_host, lat, lng, respuestas, fuente, ip, consentimiento_en, politica_version)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)`,
       [rol, nombre, canal, contacto, usuario, pais, ciudad, negocio, tipo, lat, lng,
-       JSON.stringify(respuestas), txt(b.fuente, 60) || 'landing', ip || null],
+       JSON.stringify(respuestas), txt(b.fuente, 60) || 'landing', ip || null, LEGAL.VERSION],
     );
+    // Minimización: la IP solo sirve para frenar abusos y se borra a los 6 meses (Política de privacidad)
+    db.query('UPDATE preregistro SET ip = NULL WHERE ip IS NOT NULL AND creado_en < NOW() - INTERVAL 180 DAY')
+      .catch((e) => console.error('limpieza_ip', e instanceof Error ? e.message : e));
     return json({ ok: true, numero: r.insertId });
   } catch (e) {
     console.error('registro_error', e instanceof Error ? e.message : e);
