@@ -99,6 +99,7 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
         <h2 id="aviso-t">Aquí eliges tú</h2>
         <p>Dinos qué rol te imaginas en Hype.<br />Es un preregistro y puedes cambiarlo.</p>
         <button type="button" class="cta" data-elegir>Elegir mi rol</button>
+        <button type="button" class="ahora-no" data-ahora-no>Ahora no</button>
       </div>
     </div>
   </section>
@@ -151,9 +152,28 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
     esc.addEventListener('pointerleave', () => esc.classList.remove('con-cursor'));
   }
 
-  // 04: el aviso se va y se revelan los dos caminos
+  // 04: la página se detiene en los dos caminos hasta que la persona decida
+  // (elegir su rol o "Ahora no" para seguir al cierre). Pedido de Gustavo, 6 dic.
+  let decidido = false;
+  const raiz = document.documentElement;
+  const soltar = () => { decidido = true; raiz.classList.remove('detenido'); };
+  const frenar = () => {
+    if (decidido || raiz.classList.contains('detenido')) return;
+    if (caminos.getBoundingClientRect().top <= 0) {
+      scrollTo({ top: caminos.offsetTop, behavior: 'instant' as ScrollBehavior });
+      raiz.classList.add('detenido');
+    }
+  };
+  addEventListener('scroll', frenar, { passive: true });
+  caminos.querySelector('[data-ahora-no]')!.addEventListener('click', () => {
+    soltar();
+    document.querySelector('.cierre')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  // El aviso se va y se revelan los dos caminos
   const lados = caminos.querySelectorAll<HTMLButtonElement>('.lado');
   caminos.querySelector('[data-elegir]')!.addEventListener('click', () => {
+    soltar();
     caminos.dataset.aviso = 'off';
     lados.forEach((b) => b.removeAttribute('tabindex'));
     lados[0].focus({ preventScroll: true });
@@ -364,6 +384,12 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
     transition: background .2s, transform .2s;
   }
   .cta:hover { background: var(--hype-pink-hover); }
+  .ahora-no {
+    height: 44px; margin-bottom: -10px; border: 0; background: none; cursor: pointer; border-radius: 22px;
+    font: 500 15px/1 var(--font-text); color: var(--hype-mist);
+  }
+  .ahora-no:hover { color: var(--hype-white); }
+  :global(html.detenido), :global(html.detenido body) { overflow: hidden; overscroll-behavior: none; }
   .cta:active { transform: scale(.98); }
 
   @media (min-width: 900px) {
