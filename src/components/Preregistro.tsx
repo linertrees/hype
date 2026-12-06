@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type KeyboardEvent as TeclaReact } from 'react';
 import {
   AFORO, AMBIENTE, CON_QUIEN, CUANDO, ENTRADAS, INTERESES, MOSTRAR, ROLES_NEGOCIO, TIPOS_HOST,
   contactoValido, limpiarUsuario, type Canal, type Rol,
@@ -28,6 +28,22 @@ const TEMA: Record<Paso, 'n' | 'c'> = {
 const MAQUETA = import.meta.env.PUBLIC_MAQUETA === true || import.meta.env.PUBLIC_MAQUETA === 'true';
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 const API = `${BASE}/api/registro`;
+
+// Íconos de línea rosa de las barras (trazo 1.8, sin rellenos)
+const ICONOS: Record<string, string> = {
+  conciertos: '<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  bares: '<path d="M5 4h14l-7 8z"/><path d="M12 12v8M8 20h8"/>',
+  'aire-libre': '<path d="M3 20l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/>',
+  deportes: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>',
+  cultura: '<path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>',
+  religion: '<path d="M8 21h8M10 21V11h4v10"/><path d="M12 8c-1.3-1-1.3-2.7 0-4.2 1.3 1.5 1.3 3.2 0 4.2z"/>',
+  causas: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+  aforo: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 6"/>',
+};
+const Icono = ({ n }: { n: string }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONOS[n] }} />
+);
 
 const lista = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`);
 const toggle = (xs: string[], id: string) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]);
@@ -92,19 +108,25 @@ export default function Preregistro() {
     return () => window.removeEventListener('hype:rol', abrir);
   }, [rol, paso]);
 
+  // Al cerrar, la landing sabe si la persona terminó (para dejarla seguir al cierre)
+  const cerrar = () => {
+    setAbierto(false);
+    window.dispatchEvent(new CustomEvent('hype:cerrado', { detail: { completo: paso === 'pase' } }));
+  };
+
   useEffect(() => {
     document.body.classList.toggle('form-abierto', abierto);
     if (!abierto) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') cerrar(); };
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
-  }, [abierto]);
+  }, [abierto, paso]);
 
   const cuerpo = useRef<HTMLDivElement>(null);
   useEffect(() => { cuerpo.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); }, [paso, abierto]);
 
   const ir = (p: Paso, d: 1 | -1) => { setError(''); setDir(d); setPaso(p); };
-  const atras = () => (idx === 0 || paso === 'pase' ? setAbierto(false) : ir(ruta[idx - 1], -1));
+  const atras = () => (idx === 0 || paso === 'pase' ? cerrar() : ir(ruta[idx - 1], -1));
 
   // Qué falta en cada paso (vacío = se puede seguir)
   const falta = (): string => {
@@ -211,7 +233,7 @@ export default function Preregistro() {
             <Paso titulo="¿Qué te llama?" sub="Mueve cada barra según cuánto te gusta">
               <div className="pr-barras">
                 {INTERESES.map((i) => (
-                  <Deslizador key={i.id} label={i.label} valor={intereses[i.id]} texto={`${intereses[i.id]}%`}
+                  <Deslizador key={i.id} icono={i.id} label={i.label} valor={intereses[i.id]} texto={`${intereses[i.id]}%`}
                     min={0} max={100} paso={5} onChange={(v) => setIntereses((s) => ({ ...s, [i.id]: v }))} />
                 ))}
               </div>
@@ -262,7 +284,7 @@ export default function Preregistro() {
                 <MapaPin onChange={setPunto} onZona={setZona} />
               </Suspense>
               <div className="pr-aforo">
-                <Deslizador label="¿Cuánta gente cabe?" valor={aforo} min={0} max={AFORO.length - 1} paso={1}
+                <Deslizador icono="aforo" label="¿Cuánta gente cabe?" valor={aforo} min={0} max={AFORO.length - 1} paso={1}
                   texto={aforo === AFORO.length - 1 ? `${AFORO[aforo]} o más` : `${AFORO[aforo]} personas`} onChange={setAforo} />
               </div>
             </Paso>
@@ -405,16 +427,58 @@ function Campo({ label, valor, onChange, tipo = 'text', autoComplete = 'off', so
   );
 }
 
-function Deslizador({ label, valor, texto, min, max, paso, onChange }: {
-  label: string; valor: number; texto: string; min: number; max: number; paso: number; onChange: (v: number) => void;
+/* Barras propias: tocar posiciona y arrastrar ajusta con la manito rosa; el scroll vertical sigue libre */
+function Deslizador({ label, icono, valor, texto, min, max, paso, onChange }: {
+  label: string; icono?: string; valor: number; texto: string; min: number; max: number; paso: number; onChange: (v: number) => void;
 }) {
   const p = ((valor - min) / (max - min)) * 100;
+  const pista = useRef<HTMLDivElement>(null);
+  const toque = useRef<{ x0: number; y0: number; id: number; drag: boolean } | null>(null);
+  const [arrastra, setArrastra] = useState(false);
+
+  const poner = (v: number) => {
+    v = Math.max(min, Math.min(max, Math.round((v - min) / paso) * paso + min));
+    if (v !== valor) onChange(v);
+  };
+  const desdeX = (x: number) => {
+    const r = pista.current!.getBoundingClientRect();
+    return min + ((x - r.left - 8) / (r.width - 16)) * (max - min);
+  };
+  const tecla = (e: TeclaReact) => {
+    const k = Math.max(paso, (max - min) / 10);
+    const d = ({ ArrowRight: k, ArrowUp: k, ArrowLeft: -k, ArrowDown: -k } as Record<string, number>)[e.key];
+    if (d) { e.preventDefault(); poner(valor + d); }
+    else if (e.key === 'Home') { e.preventDefault(); poner(min); }
+    else if (e.key === 'End') { e.preventDefault(); poner(max); }
+  };
+
   return (
-    <label className="pr-desliza">
-      <span className="pr-desliza-top"><span>{label}</span><span className="pr-dato">{texto}</span></span>
-      <input type="range" min={min} max={max} step={paso} value={valor} onChange={(e) => onChange(+e.target.value)}
-        style={{ ['--p' as string]: `${p}%` }} aria-valuetext={texto} />
-    </label>
+    <div className={`pr-sl${valor > min ? ' on' : ''}${arrastra ? ' drag' : ''}`} role="slider" tabIndex={0} aria-label={label}
+      aria-valuemin={min} aria-valuemax={max} aria-valuenow={valor} aria-valuetext={texto} onKeyDown={tecla}
+      onPointerDown={(e) => { toque.current = { x0: e.clientX, y0: e.clientY, id: e.pointerId, drag: false }; }}
+      onPointerMove={(e) => {
+        const t = toque.current;
+        if (!t || e.pointerId !== t.id) return;
+        const dx = e.clientX - t.x0, dy = e.clientY - t.y0;
+        if (!t.drag && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+          t.drag = true; setArrastra(true);
+          try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+        }
+        if (t.drag) { e.preventDefault(); poner(desdeX(e.clientX)); }
+      }}
+      onPointerUp={(e) => {
+        const t = toque.current;
+        if (t && e.pointerId === t.id && !t.drag && Math.abs(e.clientY - t.y0) < 8) poner(desdeX(e.clientX));
+        toque.current = null; setArrastra(false);
+      }}
+      onPointerCancel={() => { toque.current = null; setArrastra(false); }}>
+      <span className="pr-desliza-top">
+        {icono && <Icono n={icono} />}
+        <span>{label}</span>
+        <span className="pr-dato">{texto}</span>
+      </span>
+      <div className="pr-sl-pista" ref={pista} style={{ ['--v' as string]: p }}><i /><b /></div>
+    </div>
   );
 }
 
