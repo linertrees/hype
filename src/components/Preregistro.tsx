@@ -91,19 +91,25 @@ export default function Preregistro() {
     return () => window.removeEventListener('hype:rol', abrir);
   }, [rol, paso]);
 
+  // Al cerrar, la landing sabe si la persona terminó (para dejarla seguir al cierre)
+  const cerrar = () => {
+    setAbierto(false);
+    window.dispatchEvent(new CustomEvent('hype:cerrado', { detail: { completo: paso === 'pase' } }));
+  };
+
   useEffect(() => {
     document.body.classList.toggle('form-abierto', abierto);
     if (!abierto) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') cerrar(); };
     addEventListener('keydown', esc);
     return () => removeEventListener('keydown', esc);
-  }, [abierto]);
+  }, [abierto, paso]);
 
   const cuerpo = useRef<HTMLDivElement>(null);
   useEffect(() => { cuerpo.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); }, [paso, abierto]);
 
   const ir = (p: Paso, d: 1 | -1) => { setError(''); setDir(d); setPaso(p); };
-  const atras = () => (idx === 0 || paso === 'pase' ? setAbierto(false) : ir(ruta[idx - 1], -1));
+  const atras = () => (idx === 0 || paso === 'pase' ? cerrar() : ir(ruta[idx - 1], -1));
 
   // Qué falta en cada paso (vacío = se puede seguir)
   const falta = (): string => {
