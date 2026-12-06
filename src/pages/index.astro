@@ -150,8 +150,8 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   addEventListener('resize', medir);
   medir();
 
-  // Linterna: en escritorio el cursor ilumina la ciudad del paso 02
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  // Linterna: en escritorio el cursor ilumina la ciudad en 02 y 03
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     esc.addEventListener('pointermove', (e) => {
       const r = esc.getBoundingClientRect();
       esc.style.setProperty('--lx', `${e.clientX - r.left}px`);
@@ -311,7 +311,8 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   }
 
   .linterna { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; }
-  .escenario.con-cursor[data-paso="1"] .linterna {
+  .escenario.con-cursor[data-paso="1"] .linterna,
+  .escenario.con-cursor[data-paso="2"] .linterna {
     opacity: 1;
     background: radial-gradient(circle 230px at var(--lx) var(--ly), transparent 0, color-mix(in srgb, var(--hype-night) 72%, transparent) 100%);
   }

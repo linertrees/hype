@@ -121,6 +121,22 @@ export default function Preregistro() {
     return () => removeEventListener('keydown', esc);
   }, [abierto, paso]);
 
+  // Linterna: en escritorio el cursor ilumina la retícula con una luz tenue
+  const raiz = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = raiz.current;
+    if (!abierto || !el || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const mover = (e: PointerEvent) => {
+      el.style.setProperty('--lx', `${e.clientX}px`);
+      el.style.setProperty('--ly', `${e.clientY}px`);
+      el.classList.add('con-luz');
+    };
+    const salir = () => el.classList.remove('con-luz');
+    el.addEventListener('pointermove', mover);
+    el.addEventListener('pointerleave', salir);
+    return () => { el.removeEventListener('pointermove', mover); el.removeEventListener('pointerleave', salir); };
+  }, [abierto]);
+
   const cuerpo = useRef<HTMLDivElement>(null);
   useEffect(() => { cuerpo.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); }, [paso, abierto]);
 
@@ -210,9 +226,10 @@ export default function Preregistro() {
   const nombreTipo = tipo === 'productora' ? 'productora' : tipo === 'ticketera' ? 'ticketera' : 'negocio';
 
   return (
-    <div className={`pr pr-${tema}`} role="dialog" aria-modal="true" aria-label="Preregistro en Hype">
+    <div ref={raiz} className={`pr pr-${tema}`} role="dialog" aria-modal="true" aria-label="Preregistro en Hype">
       <div className="pr-reticula" aria-hidden="true" />
       <div className="pr-velo" aria-hidden="true" />
+      <div className="pr-luz" aria-hidden="true" />
 
       <header className="pr-header">
         <button type="button" className="pr-atras" onClick={atras} aria-label={idx === 0 || paso === 'pase' ? 'Cerrar' : 'Atrás'}>
