@@ -92,6 +92,7 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
 
     <span class="costura pt lg" aria-hidden="true"><i></i></span>
     <p class="indicacion">Entérate antes · Toca tu lado</p>
+    <button type="button" class="salir" data-ahora-no>Ahora no</button>
 
     <div class="aviso">
       <div class="card" role="dialog" aria-labelledby="aviso-t">
@@ -104,15 +105,23 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
     </div>
   </section>
 
-  <!-- 05 · Cierre -->
+  <!-- 05 · Cierre: aterriza en la frase sobre el cielo y la ciudad queda de footer -->
   <section class="cierre" aria-label="Aquí está pasando">
-    <video class="fondo" muted loop playsinline preload="none" aria-hidden="true"
-      data-src-h={`${base}/cierre/cierre-16x9.mp4`} data-src-v={`${base}/cierre/cierre-9x16.mp4`}
-      data-poster-h={`${base}/cierre/cierre-16x9.jpg`} data-poster-v={`${base}/cierre/cierre-9x16.jpg`}></video>
-    <div class="cielo" aria-hidden="true"></div>
-    <div class="arriba">
+    <div class="arriba" data-revela>
       <img class="logo" src={`${base}/brand/hype-logo.svg`} alt="Hype" width="72" height="40" loading="lazy" />
       <h2 class="display">Aquí está pasando</h2>
+    </div>
+    <div class="ciudad" aria-hidden="true">
+      <video class="fondo" muted loop playsinline preload="none"
+        data-src-h={`${base}/cierre/cierre-16x9.mp4`} data-src-v={`${base}/cierre/cierre-9x16.mp4`}
+        data-poster-h={`${base}/cierre/cierre-16x9.jpg`} data-poster-v={`${base}/cierre/cierre-9x16.jpg`}></video>
+    </div>
+    <div class="tiendas">
+      <p>Próximamente en</p>
+      <div class="badges">
+        <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.17-1.54 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.32-3.51zM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.65-1.05 1.69-.92 2.69.97.08 1.97-.49 2.57-1.23z"/></svg>App Store</span>
+        <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 2.6c-.2.2-.3.6-.3 1v16.8c0 .4.1.8.3 1l9.4-9.4zM14.7 13l2.6 2.6-11 6.3c-.4.2-.8.2-1.1.1zM17.3 8.4 14.7 11 5.2 1.9c.3-.1.7-.1 1.1.1zM18.4 9.1l2.8 1.6c.8.5.8 1.2 0 1.7l-2.8 1.6-2.7-2.5z"/></svg>Google Play</span>
+      </div>
     </div>
     <p class="redes"><a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">@aquihype</a> en <a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.tiktok.com/@aquihype" target="_blank" rel="noopener">TikTok</a></p>
   </section>
@@ -157,23 +166,34 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   let decidido = false;
   const raiz = document.documentElement;
   const soltar = () => { decidido = true; raiz.classList.remove('detenido'); };
+  // Al acercarse, la página se desliza sola hasta encajar la pantalla y ahí se queda
+  let ultimoY = scrollY;
   const frenar = () => {
-    if (decidido || raiz.classList.contains('detenido')) return;
-    if (caminos.getBoundingClientRect().top <= 0) {
-      scrollTo({ top: caminos.offsetTop, behavior: 'instant' as ScrollBehavior });
+    const bajando = scrollY > ultimoY;
+    ultimoY = scrollY;
+    if (decidido || raiz.classList.contains('detenido') || !bajando) return;
+    const top = caminos.getBoundingClientRect().top;
+    if (top <= innerHeight * 0.35) {
       raiz.classList.add('detenido');
+      const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo({ top: caminos.offsetTop, behavior: (suave ? 'smooth' : 'instant') as ScrollBehavior });
     }
   };
   addEventListener('scroll', frenar, { passive: true });
-  caminos.querySelector('[data-ahora-no]')!.addEventListener('click', () => {
+  const alCierre = () => {
     soltar();
-    document.querySelector('.cierre')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // Aterriza en la frase del cielo
+    scrollTo({ top: (document.querySelector('.cierre') as HTMLElement).offsetTop, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  // Solo se sigue bajando con "Ahora no" o al terminar el registro
+  caminos.querySelectorAll('[data-ahora-no]').forEach((b) => b.addEventListener('click', alCierre));
+  window.addEventListener('hype:cerrado', (e) => {
+    if ((e as CustomEvent<{ completo: boolean }>).detail?.completo) alCierre();
   });
 
   // El aviso se va y se revelan los dos caminos
   const lados = caminos.querySelectorAll<HTMLButtonElement>('.lado');
   caminos.querySelector('[data-elegir]')!.addEventListener('click', () => {
-    soltar();
     caminos.dataset.aviso = 'off';
     lados.forEach((b) => b.removeAttribute('tabindex'));
     lados[0].focus({ preventScroll: true });
@@ -199,6 +219,11 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   };
   fuente();
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // La frase del cierre aparece suave al llegar
+  const revela = document.querySelector<HTMLElement>('[data-revela]')!;
+  new IntersectionObserver((ents, obs) => {
+    if (ents[0].isIntersecting) { revela.classList.add('visible'); obs.disconnect(); }
+  }, { threshold: 0.6 }).observe(revela);
   new IntersectionObserver((ents, obs) => {
     if (!ents[0].isIntersecting) return;
     obs.disconnect();
@@ -206,7 +231,7 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
     video.src = fuente();
     video.play().catch(() => {});
     horizontal.addEventListener('change', () => { video.src = fuente(); video.play().catch(() => {}); });
-  }, { rootMargin: '400px 0px' }).observe(video);
+  }, { rootMargin: '300px 0px' }).observe(video);
 </script>
 
 <style>
@@ -271,7 +296,7 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   @media (min-width: 900px) { .pill-cta { top: 24px; right: 32px; } }
 
   /* ---------- 01 · 02 · 03 ---------- */
-  .escenario-wrap { height: 300svh; position: relative; }
+  .escenario-wrap { height: 300svh; position: relative; z-index: 1; }
   .escenario { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--hype-night); }
   .escenario > .reticula { opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 1.4s ease; }
   .escenario[data-paso="1"] > .reticula, .escenario[data-paso="2"] > .reticula { opacity: 1; transform: none; }
@@ -313,7 +338,11 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   @keyframes baja { 50% { transform: translateY(5px); opacity: .45; } }
 
   /* ---------- 04 · Dos caminos ---------- */
-  .caminos { position: relative; height: 100svh; min-height: 620px; overflow: hidden; display: grid; grid-template-rows: 52.4% 1fr; background: var(--hype-night); }
+  .caminos {
+    position: relative; z-index: 1; height: 100svh; min-height: 620px; overflow: hidden; display: grid; grid-template-rows: 52.4% 1fr;
+    background: var(--hype-night); border-radius: 0 0 28px 28px; isolation: isolate;
+    box-shadow: 0 30px 60px -10px color-mix(in srgb, var(--hype-ink) 80%, transparent);
+  }
   .lado {
     all: unset; box-sizing: border-box; position: relative; display: flex; overflow: hidden; cursor: pointer;
     padding: 0 24px; -webkit-tap-highlight-color: transparent;
@@ -369,6 +398,8 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   .caminos[data-aviso="on"] .lado { cursor: default; }
   .caminos .lado .texto, .caminos .indicacion, .caminos .costura { transition: opacity .6s ease .2s, transform .6s ease .2s; }
   .caminos[data-aviso="on"] .indicacion { opacity: 0; }
+  .card { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .caminos[data-aviso="off"] .card { opacity: 0; transform: translateY(12px) scale(.97); }
   .card {
     width: min(342px, 100%); display: grid; gap: 12px; padding: 24px; border-radius: 28px;
     background: color-mix(in srgb, var(--hype-ink) 94%, transparent);
@@ -389,6 +420,18 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
     font: 500 15px/1 var(--font-text); color: var(--hype-mist);
   }
   .ahora-no:hover { color: var(--hype-white); }
+  .salir {
+    position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 2;
+    height: 36px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 500 13px/1 var(--font-text); color: var(--hype-muted);
+    background: color-mix(in srgb, var(--hype-ink) 6%, transparent);
+    transition: opacity .6s ease .3s;
+  }
+  .salir:hover { color: var(--hype-ink); }
+  .caminos[data-aviso="on"] .salir { opacity: 0; pointer-events: none; transition-delay: 0s; }
+  @media (min-width: 900px) {
+    .salir { left: 75%; color: var(--hype-muted); }
+  }
   :global(html.detenido), :global(html.detenido body) { overflow: hidden; overscroll-behavior: none; }
   .cta:active { transform: scale(.98); }
 
@@ -406,21 +449,37 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   }
 
   /* ---------- 05 · Cierre ---------- */
-  .cierre { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--hype-night); }
-  .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-  .cielo {
-    position: absolute; inset: 0; pointer-events: none;
-    background:
-      linear-gradient(180deg, var(--hype-night) 0%, transparent 22%),
-      linear-gradient(0deg, color-mix(in srgb, var(--hype-ink) 85%, transparent) 0%, transparent 22%);
+  .cierre { position: relative; background: var(--hype-night); margin-top: -28px; padding-top: 28px; }
+  .arriba {
+    min-height: 72svh; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 64px 24px 0; text-align: center;
+    opacity: 0; transform: translateY(18px); transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.8,.2,1);
   }
-  .arriba { position: absolute; left: 24px; right: 24px; top: 20%; display: grid; justify-items: center; gap: 24px; text-align: center; }
+  .arriba.visible { opacity: 1; transform: none; }
   .arriba .logo { width: 72px; height: auto; }
+  /* La ciudad a todo el ancho, sin recortar las nubes; su cielo se funde con el de la página */
+  .ciudad { position: relative; width: 100%; aspect-ratio: 1080 / 1344; overflow: hidden; margin-top: -8svh; }
+  .fondo {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 22%);
+  }
+  .tiendas { display: grid; justify-items: center; gap: 12px; padding: 36px 24px 0; background: var(--hype-night); }
+  .tiendas p { font-size: 13px; color: var(--hype-mist); }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--hype-white) 22%, transparent);
+    font: 500 14px/1 var(--font-text); letter-spacing: -0.01em; color: var(--hype-white);
+  }
+  .badge svg { width: 18px; height: 18px; fill: currentColor; }
   .redes {
-    position: absolute; left: 0; right: 0; bottom: max(32px, env(safe-area-inset-bottom)); text-align: center;
-    font-size: 12px; color: var(--hype-white-soft);
+    padding: 22px 24px max(28px, env(safe-area-inset-bottom)); text-align: center;
+    font-size: 12px; color: var(--hype-white-soft); background: var(--hype-night);
   }
   .redes a { color: inherit; text-decoration: none; }
   .redes a:hover { color: var(--hype-pink); }
-  @media (min-width: 900px) { .arriba { top: 8%; gap: 18px; } }
+  @media (min-aspect-ratio: 1/1) {
+    .ciudad { aspect-ratio: 16 / 9; margin-top: -14svh; }
+    .fondo { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%); mask-image: linear-gradient(180deg, transparent 0, #000 16%); }
+  }
 </style>
