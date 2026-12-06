@@ -15,7 +15,8 @@ function getPool() {
     const { DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, DB_PORT } = process.env;
     if (!DB_HOST || !DB_USER || !DB_NAME) throw new Error('DB_NOT_CONFIGURED');
     pool = mysql.createPool({
-      host: DB_HOST, user: DB_USER, password: DB_PASSWORD, database: DB_NAME,
+      // En Node 17+ 'localhost' resuelve a ::1 y Hostinger solo acepta 127.0.0.1
+      host: DB_HOST === 'localhost' ? '127.0.0.1' : DB_HOST, user: DB_USER, password: DB_PASSWORD, database: DB_NAME,
       port: Number(DB_PORT || 3306), connectionLimit: 3, charset: 'utf8mb4',
     });
   }
