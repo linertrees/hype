@@ -1,0 +1,41 @@
+---
+import Base from './Base.astro';
+import { LEGAL } from '../lib/legal';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title={`${title} · Hype`} description={description}>
+  <main class="legal">
+    <a class="volver" href={`${base}/`} aria-label="Volver a Hype">
+      <img src={`${base}/brand/hype-logo.svg`} alt="Hype" width="58" height="32" />
+    </a>
+    <h1>{title}</h1>
+    <p class="fecha">Actualizado el {LEGAL.ACTUALIZADO}</p>
+    <slot />
+    <nav class="pie" aria-label="Documentos legales">
+      <a href={`${base}/privacidad`}>Privacidad</a>
+      <a href={`${base}/terminos`}>Términos</a>
+      <a href={`mailto:${LEGAL.CORREO}`}>{LEGAL.CORREO}</a>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .legal { max-width: 640px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 24px max(48px, env(safe-area-inset-bottom)); }
+  .volver { display: inline-block; margin-bottom: 40px; }
+  .volver img { display: block; }
+  h1 { font-size: 32px; line-height: 1.08; letter-spacing: -0.03em; }
+  .fecha { margin-top: 10px; font-size: 13px; color: var(--hype-mist); }
+  .legal :global(h2) { margin-top: 36px; font-size: 18px; line-height: 1.25; letter-spacing: -0.02em; }
+  .legal :global(p), .legal :global(li) { color: var(--hype-white-soft); line-height: 1.6; }
+  .legal :global(p) { margin-top: 12px; }
+  .legal :global(ul) { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .legal :global(li::marker) { color: var(--hype-pink); }
+  .legal :global(strong) { color: var(--hype-white); font-weight: 500; }
+  .legal :global(a) { color: var(--hype-white); text-underline-offset: 3px; }
+  .pie { margin-top: 56px; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--hype-white) 12%, transparent); display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; }
+  .pie a { color: var(--hype-mist); text-decoration: none; }
+  .pie a:hover { color: var(--hype-white); }
+  @media (min-width: 720px) { .legal { padding-top: 48px; } h1 { font-size: 40px; } }
+</style>

@@ -23,6 +23,7 @@ public/brand/                 logos e isotipos en SVG
 db/schema.sql                 tabla `preregistro` para MySQL (la web la crea sola)
 docs/DEPLOY.md                guía paso a paso para publicar
 docs/CONTEXTO.md              producto, decisiones y pendientes
+docs/SEGURIDAD.md             seguridad, datos personales y buscadores
 ```
 
 ## Trabajar en local (opcional)

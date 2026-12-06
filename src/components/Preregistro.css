@@ -193,6 +193,11 @@ body.form-abierto { overflow: hidden; }
 /* Pie: legal, error y botón */
 .pr-pie { display: grid; gap: 12px; padding: 0 24px max(32px, env(safe-area-inset-bottom)); }
 .pr-legal { font-size: 12px; line-height: 1.4; color: var(--fg2); text-align: center; }
+.pr-acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.45; color: var(--fg2); cursor: pointer; text-align: left; }
+.pr-acepto .pr-check { flex: none; padding: 0; margin: 0; background: transparent; color: inherit; cursor: pointer; }
+.pr-acepto.on .pr-check { background: var(--hype-pink); border-color: var(--hype-pink); }
+.pr-acepto.on .pr-check svg { opacity: 1; transform: none; }
+.pr-acepto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pr-error { font-size: 13px; line-height: 1.4; color: var(--err); text-align: center; }
 .pr-mapa .pr-error { text-align: left; }
 .pr-cta {

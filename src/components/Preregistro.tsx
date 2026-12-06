@@ -58,6 +58,7 @@ export default function Preregistro() {
   const [numero, setNumero] = useState(0);
   const [compartido, setCompartido] = useState('');
   const [hp, setHp] = useState('');
+  const [acepta, setAcepta] = useState(false);
 
   // Explorador
   const [intereses, setIntereses] = useState<Record<string, number>>(() => Object.fromEntries(INTERESES.map((i) => [i.id, 0])));
@@ -163,6 +164,7 @@ export default function Preregistro() {
       case 'h-contacto':
         if (nombre.trim().length < 2) return 'Escribe tu nombre.';
         if (!contactoValido(canal, contacto)) return canal === 'whatsapp' ? 'Revisa el número, faltan dígitos.' : 'Ese correo no parece completo.';
+        if (!acepta) return 'Para seguir, acepta la Política de privacidad.';
         return '';
       default: return '';
     }
@@ -174,7 +176,7 @@ export default function Preregistro() {
     setError('');
     const fuente = new URLSearchParams(location.search).get('utm_source') || new URLSearchParams(location.search).get('ref') || 'landing';
     const datos = {
-      rol, nombre: nombre.trim(), canal, contacto: contacto.trim(), fuente, website: hp,
+      rol, nombre: nombre.trim(), canal, contacto: contacto.trim(), fuente, website: hp, acepta,
       ...(rol === 'explorador'
         ? { intereses, cuando, con_quien: quien, pais: pais.trim(), ciudad: ciudad.trim(), usuario: limpiarUsuario(usuario) }
         : {
@@ -366,7 +368,18 @@ export default function Preregistro() {
       </div>
 
       <footer className="pr-pie">
-        {esContacto && <p className="pr-legal">Al tocar Avísenme aceptas que Hype<br />te escriba sobre el lanzamiento.</p>}
+        {esContacto && (
+          <div className={`pr-acepto${acepta ? ' on' : ''}`}>
+            <button type="button" role="checkbox" aria-checked={acepta} aria-labelledby="pr-acepto-txt" className="pr-check"
+              onClick={() => { setAcepta(!acepta); setError(''); }}>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 10.4l2.6 2.6L14 7.6" /></svg>
+            </button>
+            <span id="pr-acepto-txt" onClick={(e) => { if (!(e.target as HTMLElement).closest('a')) { setAcepta(!acepta); setError(''); } }}>
+              Acepto la <a href={`${BASE}/privacidad`} target="_blank" rel="noopener">Política de privacidad</a> y
+              los <a href={`${BASE}/terminos`} target="_blank" rel="noopener">Términos</a>. Hype solo te escribirá sobre el lanzamiento.
+            </span>
+          </div>
+        )}
         {error && <p className="pr-error" role="alert">{error}</p>}
         <button type="button" className={`pr-cta${listo ? '' : ' apagado'}`} onClick={seguir} disabled={enviando} aria-disabled={!listo}>
           {boton}

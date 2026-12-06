@@ -23,6 +23,8 @@ const registroApi = {
 export default defineConfig({
   site: isPages ? 'https://linertrees.github.io' : 'https://aquihype.com',
   base: isPages ? '/hype' : '/',
+  // En Hostinger todo pasa por el servidor para poder enviar cabeceras de seguridad (src/middleware.ts)
+  output: isPages ? 'static' : 'server',
   integrations: [react(), registroApi],
   adapter: isPages ? undefined : node({ mode: 'standalone' }),
   vite: {

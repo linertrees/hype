@@ -1,0 +1,95 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { LEGAL } from '../lib/legal';
+const correo = LEGAL.CORREO;
+---
+<Legal title="Política de privacidad" description="Qué datos guarda Hype en el preregistro, para qué y cómo puedes pedir que los borremos.">
+  <p>
+    Esta política explica qué hacemos con los datos que nos das en el preregistro de Hype.
+    Hype todavía no está disponible: por ahora solo guardamos tu interés para avisarte del lanzamiento.
+  </p>
+
+  <h2>Quién guarda tus datos</h2>
+  <p>
+    {LEGAL.RESPONSABLE}{LEGAL.RIF ? `, RIF ${LEGAL.RIF},` : ''} es responsable de los datos del preregistro.
+    Para cualquier pregunta o solicitud escribe a <a href={`mailto:${correo}`}>{correo}</a>.
+  </p>
+
+  <h2>Qué datos pedimos</h2>
+  <p><strong>Si te registras como Explorador:</strong></p>
+  <ul>
+    <li>Tu nombre y tu WhatsApp o correo.</li>
+    <li>El @ que te gustaría usar, si lo escribes.</li>
+    <li>Tu país y tu ciudad.</li>
+    <li>Qué planes te interesan, cuándo sales y con quién.</li>
+  </ul>
+  <p><strong>Si te registras como Host:</strong></p>
+  <ul>
+    <li>Tu nombre, tu WhatsApp o correo y tu rol en el negocio.</li>
+    <li>Nombre, tipo e Instagram del negocio.</li>
+    <li>Zona, ubicación en el mapa y aforo, si los indicas.</li>
+    <li>Cómo vendes entradas y qué te gustaría mostrar en Hype.</li>
+  </ul>
+  <p><strong>Lo que se guarda solo:</strong> la fecha del registro, la fecha en que aceptaste esta política, la dirección IP desde la que te registraste y el enlace por el que llegaste, si vino de una campaña.</p>
+  <p>No pedimos cédula, datos bancarios ni contraseñas.</p>
+
+  <h2>Para qué los usamos</h2>
+  <ul>
+    <li>Avisarte cuando Hype esté listo y contarte novedades del lanzamiento.</li>
+    <li>Entender qué planes busca la gente para decidir qué construir primero.</li>
+    <li>Contactar a los Hosts para sumar su negocio o sus eventos.</li>
+    <li>Frenar registros falsos, automáticos o abusivos.</li>
+  </ul>
+  <p>No vendemos tus datos ni los usamos para publicidad de terceros. El @ que pidas es solo una preferencia: no lo reservamos ni lo garantizamos.</p>
+
+  <h2>Tu consentimiento</h2>
+  <p>
+    Guardamos tus datos porque marcaste la casilla de aceptación antes de enviar el registro.
+    Guardamos también la fecha y la versión de esta política que aceptaste.
+    Puedes retirar tu consentimiento cuando quieras escribiendo a <a href={`mailto:${correo}`}>{correo}</a>, y borraremos tu registro.
+  </p>
+
+  <h2>Con quién los compartimos</h2>
+  <ul>
+    <li><strong>Hostinger</strong>, el proveedor que aloja la web y la base de datos. Sus servidores pueden estar fuera de Venezuela.</li>
+    <li><strong>OpenStreetMap</strong>, solo si usas el mapa para ubicar tu negocio. Recibe tu IP y lo que buscas para mostrarte el mapa.</li>
+    <li>Autoridades competentes, solo si una ley o una orden judicial lo exige.</li>
+  </ul>
+  <p>Nadie más recibe tus datos sin tu permiso.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>
+    Guardamos tu registro hasta doce meses después del lanzamiento de Hype, o hasta que nos pidas borrarlo, lo que pase primero.
+    La dirección IP se borra a los seis meses.
+    Si al lanzar decides crear tu cuenta en la app, te pediremos aceptar las condiciones de la app por separado.
+  </p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedirnos en cualquier momento:</p>
+  <ul>
+    <li>Saber qué datos tuyos tenemos.</li>
+    <li>Corregirlos o actualizarlos.</li>
+    <li>Borrarlos.</li>
+    <li>Que dejemos de escribirte.</li>
+  </ul>
+  <p>
+    Escribe a <a href={`mailto:${correo}`}>{correo}</a> desde el contacto que registraste.
+    Te respondemos en un máximo de treinta días.
+    Estos derechos se apoyan en los artículos 28 y 60 de la Constitución de la República Bolivariana de Venezuela.
+  </p>
+
+  <h2>Cómo los protegemos</h2>
+  <p>
+    La web usa conexión cifrada. Las claves de la base de datos no están en el código y solo el equipo de Hype puede ver los registros.
+    Ningún sistema es infalible: si ocurre un incidente que afecte tus datos, te avisaremos.
+  </p>
+
+  <h2>Cookies</h2>
+  <p>Esta página no usa cookies de seguimiento ni herramientas de analítica de terceros. Si eso cambia, lo diremos aquí antes.</p>
+
+  <h2>Menores de edad</h2>
+  <p>Hype es para mayores de 18 años. Si nos enteramos de que una persona menor se registró, borramos su registro.</p>
+
+  <h2>Cambios</h2>
+  <p>Si cambiamos esta política, actualizamos la fecha de arriba. Si el cambio es importante, te avisamos por el contacto que nos diste.</p>
+</Legal>

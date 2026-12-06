@@ -123,7 +123,8 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
         <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 2.6c-.2.2-.3.6-.3 1v16.8c0 .4.1.8.3 1l9.4-9.4zM14.7 13l2.6 2.6-11 6.3c-.4.2-.8.2-1.1.1zM17.3 8.4 14.7 11 5.2 1.9c.3-.1.7-.1 1.1.1zM18.4 9.1l2.8 1.6c.8.5.8 1.2 0 1.7l-2.8 1.6-2.7-2.5z"/></svg>Google Play</span>
       </div>
     </div>
-    <p class="redes"><a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">@aquihype</a> en <a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.tiktok.com/@aquihype" target="_blank" rel="noopener">TikTok</a></p>
+    <p class="redes"><a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">@aquihype</a> en <a href="https://www.instagram.com/aquihype" target="_blank" rel="noopener">Instagram</a> y <a href="https://www.tiktok.com/@aquihype" target="_blank" rel="noopener">TikTok</a>
+      <span class="legales"><a href={`${base}/privacidad`}>Privacidad</a> · <a href={`${base}/terminos`}>Términos</a></span></p>
   </section>
 
   <Preregistro client:idle />
@@ -479,6 +480,7 @@ const avatares = (ids: number[]) => ids.map((i) => `${base}/avatares/${i}.jpg`);
   }
   .redes a { color: inherit; text-decoration: none; }
   .redes a:hover { color: var(--hype-pink); }
+  .legales { display: block; margin-top: 8px; color: var(--hype-mist); }
   @media (min-aspect-ratio: 1/1) {
     .ciudad { aspect-ratio: 16 / 9; margin-top: -14svh; }
     .fondo { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%); mask-image: linear-gradient(180deg, transparent 0, #000 16%); }
